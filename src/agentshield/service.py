@@ -62,7 +62,6 @@ class AuthorizationService:
                 return None
             if reviewer.agent_id == pending.agent_id:
                 raise PermissionError("The requesting agent cannot approve its own request.")
-            pending.status = "approved" if decision.approved else "rejected"
             event_id = self.audit_log.append("approval_decision", {
                 "approval_id": approval_id,
                 "agent_id": pending.agent_id,
@@ -70,6 +69,7 @@ class AuthorizationService:
                 "reviewer_id": reviewer.agent_id,
                 "rationale": decision.rationale,
             })
+            pending.status = "approved" if decision.approved else "rejected"
             return {
                 "approval_id": approval_id,
                 "status": pending.status,
