@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "agentshield"
-version = "0.2.0"
-description = "Research-grade reference implementation for identity-aware AI agent authorization and audit."
+version = "0.3.0"
+description = "Research-grade reference implementation for identity-aware authorization, runtime threat detection, and audit."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "Apache-2.0" }
