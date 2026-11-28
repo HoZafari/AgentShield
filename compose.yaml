@@ -1,0 +1,20 @@
+services:
+  agentshield:
+    build: .
+    environment:
+      AGENTSHIELD_DEMO_KEY: ${AGENTSHIELD_DEMO_KEY:?Set AGENTSHIELD_DEMO_KEY in your environment}
+      AGENTSHIELD_AUDIT_PATH: /app/var/audit.jsonl
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - agentshield-audit:/app/var
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  agentshield-audit:
