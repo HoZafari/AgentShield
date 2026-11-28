@@ -17,6 +17,8 @@ AgentShield is an open-source research and engineering project exploring how ent
 
 ## Architecture
 
+See the detailed [architecture and security-boundary document](docs/ARCHITECTURE.md) and the [version changelog](CHANGELOG.md).
+
 ```mermaid
 flowchart LR
     A[Agent] -->|Agent credential| B[Identity Registry]
