@@ -1,6 +1,12 @@
 """Proof-carrying, single-use authorisation envelopes for agent actions."""
 from __future__ import annotations
-import base64, hashlib, hmac, json, secrets, sqlite3, time
+import base64
+import hashlib
+import hmac
+import json
+import secrets
+import sqlite3
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Mapping
