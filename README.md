@@ -12,7 +12,7 @@ AI agents can call tools, access data and initiate actions. A prompt or model de
 
 ## Current capabilities
 
-- API-key authentication for registered agents (keys are stored as SHA-256 digests in configuration; plaintext secrets are shown only during local provisioning).
+- API-key authentication for registered agents (keys are stored as SHA-256 digests; plaintext secrets are shown only during local provisioning).
 - Explicit tool and action allowlists.
 - Required-role checks.
 - Risk-based deny-by-default approval gates for `high` and `critical` actions.
@@ -36,20 +36,27 @@ flowchart LR
 
 ## Quick start
 
-Download and extract `agentshield-0.1.0.zip` from the repository, then:
+Clone the repository and install the development dependencies:
 
 ```bash
+git clone https://github.com/HoZafari/AgentShield.git
+cd AgentShield
 python -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
+```
+
+Generate a local demo credential and copy the printed key into your environment:
+
+```bash
 python scripts/provision_demo.py
+export AGENTSHIELD_DEMO_KEY="<paste-generated-key>"
 uvicorn agentshield.api:app --reload
 ```
 
-The demo provisioning script prints a one-time local API key. Set it as `AGENTSHIELD_DEMO_KEY` in your shell and use it as a Bearer token:
+In another terminal, call the authorisation endpoint:
 
 ```bash
-export AGENTSHIELD_DEMO_KEY="the-key-printed-by-the-script"
 curl -X POST http://127.0.0.1:8000/v1/authorize \
   -H "Authorization: Bearer $AGENTSHIELD_DEMO_KEY" \
   -H "Content-Type: application/json" \
@@ -67,7 +74,8 @@ AgentShield evaluates requests; it does not execute tools. A separate downstream
 
 ## Security model and limitations
 
-See [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) and [docs/SECURITY.md](docs/SECURITY.md) in the source archive.
+- [Threat model](docs/THREAT_MODEL.md)
+- [Security policy](docs/SECURITY.md)
 
 Important limitations in 0.1.0:
 - Demo identity registry and approval queue are in-memory.
@@ -89,8 +97,8 @@ Important limitations in 0.1.0:
 
 ## Contributing
 
-See `CONTRIBUTING.md` in the source archive. Use synthetic data only; never submit credentials, customer data or proprietary logs.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Use synthetic data only; never submit credentials, customer data or proprietary logs.
 
 ## License
 
-Apache License 2.0. See `LICENSE`.
+Apache License 2.0. See [LICENSE](LICENSE).
