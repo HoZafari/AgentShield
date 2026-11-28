@@ -48,7 +48,11 @@ class HashChainAuditLog:
             for line_number, line in enumerate(handle, start=1):
                 try:
                     event = json.loads(line)
+                    if not isinstance(event, dict):
+                        return {"valid": False, "events": count, "reason": "malformed_event", "line": line_number}
                     supplied_hash = event.pop("event_hash")
+                    if not isinstance(supplied_hash, str):
+                        return {"valid": False, "events": count, "reason": "malformed_event", "line": line_number}
                     if event.get("previous_hash") != previous_hash:
                         return {"valid": False, "events": count, "reason": "previous_hash_mismatch", "line": line_number}
                     canonical = json.dumps(event, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
@@ -57,6 +61,6 @@ class HashChainAuditLog:
                         return {"valid": False, "events": count, "reason": "event_hash_mismatch", "line": line_number}
                     previous_hash = supplied_hash
                     count += 1
-                except (ValueError, KeyError, TypeError):
+                except (ValueError, KeyError, TypeError, AttributeError):
                     return {"valid": False, "events": count, "reason": "malformed_event", "line": line_number}
         return {"valid": True, "events": count, "last_hash": previous_hash}
