@@ -97,7 +97,7 @@ pytest
 ruff check .
 ```
 
-GitHub Actions runs the same test and lint checks on pushes to `main` and pull requests.
+A GitHub Actions workflow is configured to run the same test and lint checks on pushes to `main` and pull requests. Its successful execution has not yet been confirmed.
 
 ## Known limitations
 
