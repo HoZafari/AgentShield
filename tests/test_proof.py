@@ -58,8 +58,10 @@ def test_overlong_ttl_is_rejected(issuer):
         issuer.issue(**context(), ttl_seconds=121, now=1000)
 
 def test_wrong_approval_digest_cannot_be_issued(issuer):
+    args = context()
+    args["approval_digest"] = "0" * 64
     with pytest.raises(ProofError, match="approval digest"):
-        issuer.issue(**context(), approval_digest="0"*64, ttl_seconds=60, now=1000)
+        issuer.issue(**args, ttl_seconds=60, now=1000)
 
 def test_key_rotation_keeps_old_verification_key(tmp_path):
     store = SQLiteReplayStore(tmp_path / "replay.db")
