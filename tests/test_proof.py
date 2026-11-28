@@ -73,3 +73,7 @@ def test_invalid_key_material_is_rejected(tmp_path):
     with pytest.raises(ProofError):
         ProofIssuer(issuer="agentshield", key_id="weak", keys={"weak":b"short"},
             replay_store=SQLiteReplayStore(tmp_path / "replay.db"))
+
+def test_ephemeral_replay_store_is_rejected():
+    with pytest.raises(ProofError, match="in-memory"):
+        SQLiteReplayStore(":memory:")
