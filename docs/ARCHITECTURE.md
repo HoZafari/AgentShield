@@ -50,3 +50,10 @@ The registry, policy and approval state are process-local and reset on restart. 
 ## Production evolution
 
 A production architecture should add OIDC workload identity, mTLS, centralized policy distribution (for example OPA), signed/versioned policy bundles, durable approval orchestration, separation of duties backed by an enterprise IdP, audit checkpointing to immutable storage, SIEM/OpenTelemetry export, rate limits, secrets management, and independent penetration testing.
+
+
+## Runtime content inspection (v0.3.0)
+
+The `agentshield.runtime` module provides explainable, deterministic indicators for common prompt-injection patterns in user-supplied and retrieved content. It currently covers instruction override, secret-exfiltration requests, tool-execution directives, references to privileged instruction context, and suspicious encoded/executable payload instructions.
+
+The `RuntimeGuard` aggregates severity weights into a bounded score and returns either `allow_with_audit` or `block_and_escalate`. This is a defence-in-depth signal, not a complete prompt-injection detector: regex rules can produce false positives and false negatives, and they do not establish semantic intent. Production deployments must retain independent tool authorization, least-privilege identities, data isolation, human approval for consequential actions, and model-/application-specific adversarial evaluation. A detector result must never be treated as permission to execute a tool.
