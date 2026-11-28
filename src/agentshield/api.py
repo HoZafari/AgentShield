@@ -8,7 +8,7 @@ from agentshield.models import ApprovalDecision, AuthorizationRequest, Authoriza
 
 app = FastAPI(
     title="AgentShield",
-    version="0.2.0",
+    version="0.3.0",
     description="Identity-aware authorisation and audit reference service for AI agents.",
 )
 
@@ -38,7 +38,7 @@ def authenticated_agent(authorization: str | None = Header(default=None)) -> Age
 
 @app.get("/health")
 def health() -> dict:
-    return {"status": "ok", "service": "agentshield", "version": "0.2.0"}
+    return {"status": "ok", "service": "agentshield", "version": "0.3.0"}
 
 
 @app.post("/v1/authorize", response_model=AuthorizationResponse)
