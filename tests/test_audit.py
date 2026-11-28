@@ -20,3 +20,11 @@ def test_hash_chain_detects_tampering(tmp_path):
     result = log.verify()
     assert result["valid"] is False
     assert result["reason"] == "event_hash_mismatch"
+
+
+def test_hash_chain_rejects_non_object_record(tmp_path):
+    path = tmp_path / "events.jsonl"
+    path.write_text("[]\n", encoding="utf-8")
+    result = HashChainAuditLog(path).verify()
+    assert result["valid"] is False
+    assert result["reason"] == "malformed_event"
