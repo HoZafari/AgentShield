@@ -8,7 +8,7 @@ All notable changes to AgentShield are documented here.
 - Made unclassified operations fail closed into the critical approval tier.
 - Added a distinct reviewer identity and role for high/critical approvals.
 - Prevented an agent from approving its own request.
-- Added tests for client risk tampering, fail-closed classification, and independent approval.
+- Added tests for client risk tampering, fail-closed classification, independent approval and malformed audit records.
 - Updated setup guidance, threat model and security limitations.
 
 ## 0.1.0 — Initial research MVP
