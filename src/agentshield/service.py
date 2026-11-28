@@ -19,6 +19,14 @@ class PendingApproval:
 
 
 class AuthorizationService:
+    """In-process authorization/approval reference service.
+
+    Audit append happens before in-memory state mutation so a failed audit write
+    cannot leave an unaudited approval or decision behind. The lock protects
+    this process only; use a transactional database and distributed locking
+    before running multiple workers or replicas.
+    """
+
     def __init__(self, policy_engine: PolicyEngine, audit_log: HashChainAuditLog) -> None:
         self.policy_engine = policy_engine
         self.audit_log = audit_log
@@ -27,11 +35,7 @@ class AuthorizationService:
 
     def authorize(self, identity: AgentIdentity, request: AuthorizationRequest) -> dict:
         result = self.policy_engine.evaluate(identity, request)
-        approval_id = None
-        if result.requires_approval:
-            approval_id = str(uuid.uuid4())
-            with self._approval_lock:
-                self.pending[approval_id] = PendingApproval(approval_id, identity.agent_id, request)
+        approval_id = str(uuid.uuid4()) if result.requires_approval else None
         event_id = self.audit_log.append("authorization_decision", {
             "agent_id": identity.agent_id,
             "tool": request.tool,
@@ -42,6 +46,9 @@ class AuthorizationService:
             "reason": result.reason,
             "approval_id": approval_id,
         })
+        if approval_id is not None:
+            with self._approval_lock:
+                self.pending[approval_id] = PendingApproval(approval_id, identity.agent_id, request)
         return {
             "decision": result.decision,
             "reason": result.reason,
