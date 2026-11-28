@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import threading
 import uuid
 from dataclasses import dataclass
 
@@ -22,13 +23,15 @@ class AuthorizationService:
         self.policy_engine = policy_engine
         self.audit_log = audit_log
         self.pending: dict[str, PendingApproval] = {}
+        self._approval_lock = threading.Lock()
 
     def authorize(self, identity: AgentIdentity, request: AuthorizationRequest) -> dict:
         result = self.policy_engine.evaluate(identity, request)
         approval_id = None
         if result.requires_approval:
             approval_id = str(uuid.uuid4())
-            self.pending[approval_id] = PendingApproval(approval_id, identity.agent_id, request)
+            with self._approval_lock:
+                self.pending[approval_id] = PendingApproval(approval_id, identity.agent_id, request)
         event_id = self.audit_log.append("authorization_decision", {
             "agent_id": identity.agent_id,
             "tool": request.tool,
@@ -51,22 +54,25 @@ class AuthorizationService:
     def decide_approval(
         self, approval_id: str, reviewer: AgentIdentity, decision: ApprovalDecision
     ) -> dict | None:
-        pending = self.pending.get(approval_id)
-        if pending is None or pending.status != "pending":
-            return None
-        if "approval_reviewer" not in reviewer.roles or reviewer.agent_id == pending.agent_id:
+        if "approval_reviewer" not in reviewer.roles:
             raise PermissionError("A distinct approval_reviewer identity is required.")
-        pending.status = "approved" if decision.approved else "rejected"
-        event_id = self.audit_log.append("approval_decision", {
-            "approval_id": approval_id,
-            "agent_id": pending.agent_id,
-            "approved": decision.approved,
-            "reviewer_id": reviewer.agent_id,
-            "rationale": decision.rationale,
-        })
-        return {
-            "approval_id": approval_id,
-            "status": pending.status,
-            "reviewer_id": reviewer.agent_id,
-            "audit_event_id": event_id,
-        }
+        with self._approval_lock:
+            pending = self.pending.get(approval_id)
+            if pending is None or pending.status != "pending":
+                return None
+            if reviewer.agent_id == pending.agent_id:
+                raise PermissionError("The requesting agent cannot approve its own request.")
+            pending.status = "approved" if decision.approved else "rejected"
+            event_id = self.audit_log.append("approval_decision", {
+                "approval_id": approval_id,
+                "agent_id": pending.agent_id,
+                "approved": decision.approved,
+                "reviewer_id": reviewer.agent_id,
+                "rationale": decision.rationale,
+            })
+            return {
+                "approval_id": approval_id,
+                "status": pending.status,
+                "reviewer_id": reviewer.agent_id,
+                "audit_event_id": event_id,
+            }
