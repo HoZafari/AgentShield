@@ -60,8 +60,9 @@ class SQLiteReplayStore:
     """Atomic one-time nonce store. Use durable shared storage for multi-worker deployments."""
     def __init__(self, path: str | Path) -> None:
         self.path = str(path)
-        if self.path != ":memory:":
-            Path(self.path).parent.mkdir(parents=True, exist_ok=True)
+        if self.path == ":memory:":
+            raise ProofError("in-memory replay stores are unsafe; use a durable SQLite file")
+        Path(self.path).parent.mkdir(parents=True, exist_ok=True)
         with self._connect() as db:
             db.execute("CREATE TABLE IF NOT EXISTS consumed_nonces "
                        "(nonce TEXT PRIMARY KEY, expires_at INTEGER NOT NULL, consumed_at INTEGER NOT NULL)")
@@ -175,7 +176,9 @@ class ProofIssuer:
             "input_digest": input_digest, "policy_version": policy_version,
             "approval_id": approval_id, "approval_digest": approval_digest}
         for field, value in expected.items():
-            if not isinstance(claims[field], str) or not hmac.compare_digest(claims[field], value):
+            if not isinstance(claims[field], str) or not hmac.compare_digest(
+                claims[field].encode("utf-8"), value.encode("utf-8")
+            ):
                 raise ProofError(f"proof context mismatch: {field}")
         calculated = approval_binding(issuer=claims["issuer"], subject=claims["subject"],
             tenant=claims["tenant"], audience=claims["audience"], tool=claims["tool"],
