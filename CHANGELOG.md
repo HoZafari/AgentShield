@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 — Runtime security foundations
+
+- Added explainable runtime prompt-injection indicators for instruction override, secret exfiltration, tool abuse, privileged-instruction references, and suspicious payload instructions.
+- Added deterministic runtime risk scoring and block/escalate decisions with bounded input inspection.
+- Added adversarial and benign-content regression tests.
+- Detection is documented as a defence-in-depth signal, not a complete prompt-injection solution.
+
 All notable changes to AgentShield are documented here.
 
 ## 0.2.0 — Security model hardening
