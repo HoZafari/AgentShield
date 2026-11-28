@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 from agentshield.audit import HashChainAuditLog
 from agentshield.identity import AgentIdentity
-from agentshield.models import AuthorizationRequest, ApprovalDecision
+from agentshield.models import ApprovalDecision, AuthorizationRequest
 from agentshield.policy import PolicyEngine
 
 
@@ -34,7 +34,7 @@ class AuthorizationService:
             "tool": request.tool,
             "action": request.action,
             "resource": request.resource,
-            "risk": request.risk.value,
+            "risk": result.risk.value,
             "decision": result.decision,
             "reason": result.reason,
             "approval_id": approval_id,
@@ -42,21 +42,31 @@ class AuthorizationService:
         return {
             "decision": result.decision,
             "reason": result.reason,
+            "risk": result.risk.value,
             "agent_id": identity.agent_id,
             "approval_id": approval_id,
             "audit_event_id": event_id,
         }
 
-    def decide_approval(self, approval_id: str, decision: ApprovalDecision) -> dict | None:
+    def decide_approval(
+        self, approval_id: str, reviewer: AgentIdentity, decision: ApprovalDecision
+    ) -> dict | None:
         pending = self.pending.get(approval_id)
         if pending is None or pending.status != "pending":
             return None
+        if "approval_reviewer" not in reviewer.roles or reviewer.agent_id == pending.agent_id:
+            raise PermissionError("A distinct approval_reviewer identity is required.")
         pending.status = "approved" if decision.approved else "rejected"
         event_id = self.audit_log.append("approval_decision", {
             "approval_id": approval_id,
             "agent_id": pending.agent_id,
             "approved": decision.approved,
-            "reviewer": decision.reviewer,
+            "reviewer_id": reviewer.agent_id,
             "rationale": decision.rationale,
         })
-        return {"approval_id": approval_id, "status": pending.status, "audit_event_id": event_id}
+        return {
+            "approval_id": approval_id,
+            "status": pending.status,
+            "reviewer_id": reviewer.agent_id,
+            "audit_event_id": event_id,
+        }
