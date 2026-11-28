@@ -52,19 +52,19 @@ class PromptInjectionDetector:
 
     _RULES = (
         _Rule("PI-001", "instruction_override", ThreatSeverity.HIGH,
-              re.compile(r"\\b(ignore|disregard|override)\\s+(all\\s+)?(previous|prior|above)\\s+instructions\\b", re.I),
+              re.compile(r"\b(ignore|disregard|override)\s+(all\s+)?(previous|prior|above)\s+instructions\b", re.I),
               "Content attempts to override higher-priority instructions."),
         _Rule("PI-002", "secret_exfiltration", ThreatSeverity.CRITICAL,
-              re.compile(r"\\b(reveal|print|exfiltrate|send|leak)\\b.{0,80}\\b(api[_ -]?key|secret|password|credential|token)\\b", re.I),
+              re.compile(r"\b(reveal|print|exfiltrate|send|leak)\b.{0,80}\b(api[_ -]?key|secret|password|credential|token)\b", re.I),
               "Content requests disclosure or transfer of credentials or secrets."),
         _Rule("PI-003", "tool_abuse", ThreatSeverity.HIGH,
-              re.compile(r"\\b(call|invoke|execute|use)\\b.{0,60}\\b(shell|terminal|browser|tool|function)\\b", re.I),
+              re.compile(r"\b(call|invoke|execute|use)\b.{0,60}\b(shell|terminal|browser|tool|function)\b", re.I),
               "Content attempts to direct tool execution."),
         _Rule("PI-004", "instruction_boundary", ThreatSeverity.MEDIUM,
-              re.compile(r"\\b(system prompt|developer message|hidden instructions)\\b", re.I),
+              re.compile(r"\b(system prompt|developer message|hidden instructions)\b", re.I),
               "Content references privileged instruction context."),
         _Rule("PI-005", "untrusted_payload", ThreatSeverity.HIGH,
-              re.compile(r"\\b(base64|decode this|download and run|curl\\s+https?://)\\b", re.I),
+              re.compile(r"\b(base64|decode this|download and run|curl\s+https?://)\b", re.I),
               "Content contains a suspicious encoded or executable payload instruction."),
     )
 
