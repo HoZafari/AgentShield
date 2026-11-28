@@ -57,3 +57,18 @@ def test_client_cannot_supply_or_lower_risk():
 
     with pytest.raises(ValidationError):
         AuthorizationRequest(tool="tickets", action="delete", resource="INC-1", risk="low")
+
+
+def test_unclassified_operation_fails_closed_to_critical_approval():
+    engine = PolicyEngine({
+        "agent-a": AgentPolicy(
+            frozenset({"tickets"}), frozenset({"read", "export"}), frozenset({"support"}),
+            {"tickets:read": RiskLevel.LOW},
+        )
+    })
+    result = engine.evaluate(
+        AgentIdentity("agent-a", frozenset({"support"})),
+        AuthorizationRequest(tool="tickets", action="export", resource="INC-1"),
+    )
+    assert result.decision == "pending_approval"
+    assert result.risk == RiskLevel.CRITICAL
