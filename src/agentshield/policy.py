@@ -41,7 +41,8 @@ class PolicyEngine:
             return PolicyDecision("deny", "required_role_missing", RiskLevel.CRITICAL)
 
         operation = f"{request.tool}:{request.action}"
-        risk = policy.risk_by_operation.get(operation, RiskLevel.MEDIUM)
+        # Unclassified operations fail closed into the highest approval tier.
+        risk = policy.risk_by_operation.get(operation, RiskLevel.CRITICAL)
         if risk in {RiskLevel.HIGH, RiskLevel.CRITICAL}:
             return PolicyDecision("pending_approval", "high_risk_action_requires_human_approval", risk, True)
         return PolicyDecision("allow", "policy_permitted", risk)
