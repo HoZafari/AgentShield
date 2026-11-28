@@ -121,3 +121,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](docs/SECURITY.md) and [THR
 ## License
 
 Apache License 2.0. See [LICENSE](LICENSE).
+
+
+## Runtime threat inspection (v0.3.0)
+
+AgentShield includes an explainable baseline detector for common prompt-injection indicators in untrusted user or retrieved content. It identifies instruction override, secret-exfiltration requests, tool-execution directives, privileged-instruction references, and suspicious payload instructions. The `RuntimeGuard` produces a risk score and a `block_and_escalate` or `allow_with_audit` outcome.
+
+This component is deliberately a defence-in-depth signal, not a claim of complete prompt-injection prevention. Pattern-based detection has false positives and false negatives; authorization and least-privilege controls remain mandatory. See [Runtime architecture](docs/ARCHITECTURE.md#runtime-content-inspection-v030).
