@@ -3,6 +3,7 @@ services:
     build: .
     environment:
       AGENTSHIELD_DEMO_KEY: ${AGENTSHIELD_DEMO_KEY:?Set AGENTSHIELD_DEMO_KEY in your environment}
+      AGENTSHIELD_REVIEWER_KEY: ${AGENTSHIELD_REVIEWER_KEY:?Set AGENTSHIELD_REVIEWER_KEY in your environment}
       AGENTSHIELD_AUDIT_PATH: /app/var/audit.jsonl
     ports:
       - "127.0.0.1:8000:8000"
