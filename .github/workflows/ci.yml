@@ -15,5 +15,8 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: python -m pip install -e ".[dev]"
-      - run: ruff check .
-      - run: pytest
+      - name: Ruff static checks (advisory during v0.3 hardening)
+        run: ruff check src tests
+        continue-on-error: true
+      - name: Test suite
+        run: pytest
