@@ -4,7 +4,16 @@
 
 AgentShield is an open-source research and engineering project exploring how enterprise AI agents can be governed with least privilege, explicit tool permissions, risk-based approval gates and verifiable audit trails.
 
-> **Status: 0.2.0 research MVP.** Working reference implementation, not a production security boundary. It has not undergone independent security review, penetration testing or high-availability validation.
+> **Status: research reference implementation (0.3.x).** Working reference implementation, not a production security boundary. It has not undergone independent security review, penetration testing or high-availability validation.
+
+## Start here: five-project security integration
+
+[![CI](https://github.com/HoZafari/AgentShield/actions/workflows/ci.yml/badge.svg)](https://github.com/HoZafari/AgentShield/actions/workflows/ci.yml)
+[![Integration](https://github.com/HoZafari/AgentShield/actions/workflows/portfolio.yml/badge.svg)](https://github.com/HoZafari/AgentShield/actions/workflows/portfolio.yml)
+
+**[Architecture, reproducible demo and evidence map](docs/PORTFOLIO.md)** · **[Proof-bound execution](docs/EXECUTION_BOUNDARY.md)**
+
+The integration exercises real components across all five public repositories using synthetic fixtures, exact action proofs and pinned source revisions. It does not execute live cloud or SOC actions.
 
 ## Security design
 
@@ -90,7 +99,7 @@ curl -X POST "http://127.0.0.1:8000/v1/approvals/<approval_id>/decision" \
 - `POST /v1/approvals/{approval_id}/decision` — approve/reject with an independent reviewer identity.
 - `GET /v1/audit/verify` — verify the local audit hash chain.
 
-AgentShield evaluates requests; it does not execute tools. A downstream Policy Enforcement Point must enforce each decision and prevent bypass.
+The HTTP API evaluates requests; the separate ProofExecutor provides a proof-bound dispatch reference boundary. A downstream integration must authenticate context and enforce resource ACLs.
 
 ## Validation
 
@@ -99,7 +108,7 @@ pytest
 ruff check .
 ```
 
-A GitHub Actions workflow is configured to run the same test and lint checks on pushes to `main` and pull requests. Its successful execution has not yet been confirmed.
+A GitHub Actions workflow is configured to run the same test and lint checks on pushes to `main` and pull requests. See the live Actions results for the current revision.
 
 ## Known limitations
 
