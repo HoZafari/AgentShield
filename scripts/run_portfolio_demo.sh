@@ -11,4 +11,8 @@ while read -r repo sha; do
   test "$(git -C "$workspace/$repo" rev-parse HEAD)" = "$sha"
   export PYTHONPATH="$workspace/$repo/src:$PYTHONPATH"
 done < <(python -c 'import json,sys; print("\n".join(k+" "+v for k,v in json.load(open(sys.argv[1])).items()))' "$root/examples/portfolio-pins.json")
-python "$root/examples/portfolio_demo.py"
+if [[ "${1:-}" == "--assurance" ]]; then
+  python "$root/examples/assurance_suite.py"
+else
+  python "$root/examples/portfolio_demo.py"
+fi

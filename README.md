@@ -15,6 +15,10 @@ AgentShield is an open-source research and engineering project exploring how ent
 
 The integration exercises real components across all five public repositories using synthetic fixtures, exact action proofs and pinned source revisions. It does not execute live cloud or SOC actions.
 
+## Security assurance
+
+[Reproducible adversarial evaluation and enterprise acceptance gates](docs/ASSURANCE.md): labelled authorization cases, concurrent replay, restart checks, and measured local verification latency. Developer-authored tests are not an independent pentest or production certification.
+
 ## Security design
 
 - Agent identity is authenticated independently from model prompts and tool arguments.
