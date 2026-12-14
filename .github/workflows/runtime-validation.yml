@@ -1,0 +1,33 @@
+name: Runtime infrastructure validation
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  kind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          curl -fsSL --retry 3 https://kind.sigs.k8s.io/dl/v0.29.0/kind-linux-amd64 -o /tmp/kind
+          chmod +x /tmp/kind
+          sudo install /tmp/kind /usr/local/bin/kind
+          bash scripts/test_kind.sh
+  gvisor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          curl -fsSL https://gvisor.dev/archive.key | sudo gpg --dearmor --yes -o /usr/share/keyrings/gvisor-archive-keyring.gpg
+          echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/gvisor-archive-keyring.gpg] https://storage.googleapis.com/gvisor/releases release main" | sudo tee /etc/apt/sources.list.d/gvisor.list
+          sudo apt-get update -qq
+          sudo apt-get install -y runsc
+          sudo runsc install
+          sudo systemctl restart docker
+          runsc --version
+          docker build -t agentshield:lab .
+          printf '%s' '{"operation":"sha256","data":"demo"}' | docker run --rm -i --runtime=runsc --network none --read-only --cap-drop ALL --security-opt no-new-privileges --pids-limit 32 --memory 128m --user 10001:10001 agentshield:lab python -m agentshield.sandbox_worker | python -c 'import json,sys,hashlib; assert json.load(sys.stdin)["digest"]==hashlib.sha256(b"demo").hexdigest()'
