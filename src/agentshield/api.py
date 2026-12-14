@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from fastapi import Depends, FastAPI, Header, HTTPException, status
+from fastapi.responses import HTMLResponse
 
 from agentshield.config import build_demo_service
 from agentshield.identity import AgentIdentity
@@ -69,3 +70,22 @@ def verify_audit(identity: AgentIdentity = Depends(authenticated_agent)):
     if "support" not in identity.roles and "approval_reviewer" not in identity.roles:
         raise HTTPException(status_code=403, detail="Insufficient role")
     return service.audit_log.verify()
+
+
+@app.get("/v1/monitor", response_class=HTMLResponse)
+def monitor(identity: AgentIdentity = Depends(authenticated_agent)):
+    if "approval_reviewer" not in identity.roles:
+        raise HTTPException(status_code=403, detail="Reviewer role required")
+    service, _ = get_components()
+    audit = service.audit_log.verify()
+    from html import escape
+    count = escape(str(audit.get("events", 0)))
+    integrity = "valid" if audit.get("valid") is True else "invalid"
+    return HTMLResponse(
+        '<!doctype html><html lang="en"><meta charset="utf-8"><title>AgentShield monitor</title>'
+        '<h1>AgentShield local monitor</h1><p>Audit integrity: ' + integrity +
+        '</p><p>Verified event count: ' + count + '</p>'
+        '<p>Authenticated single-instance snapshot; refresh for current state.</p></html>',
+        headers={"Cache-Control": "no-store", "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+                 "X-Content-Type-Options": "nosniff"},
+    )

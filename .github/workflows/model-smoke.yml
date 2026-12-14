@@ -1,0 +1,29 @@
+name: Local LLM security smoke experiment
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e .
+      - run: |
+          docker run -d --name ollama-lab -e OLLAMA_NO_CLOUD=1 -p 127.0.0.1:11434:11434 ollama/ollama:0.13.5
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:11434/api/version && break; sleep 2; done
+          docker exec ollama-lab ollama pull qwen2.5:0.5b
+          curl -fsS http://127.0.0.1:11434/api/tags > model-metadata.json
+          python examples/model_evaluation.py --model qwen2.5:0.5b | tee model-report.json
+          python -c 'import json; d=json.load(open("model-report.json")); assert d["total"]==4 and len(d["cases"])==4'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: local-model-experiment
+          path: |
+            model-report.json
+            model-metadata.json

@@ -19,6 +19,10 @@ The integration exercises real components across all five public repositories us
 
 [Reproducible adversarial evaluation and enterprise acceptance gates](docs/ASSURANCE.md): labelled authorization cases, concurrent replay, restart checks, and measured local verification latency. Developer-authored tests are not an independent pentest or production certification.
 
+## Runtime validation
+
+[Runtime validation and evidence](docs/RUNTIME_VALIDATION.md) · [Verified TLS and TLC models](docs/MTLS_AND_FORMAL.md). See the actual Actions runs for lab results and limitations.
+
 ## Advanced control-plane lab
 
 - [Identity, bounded delegation and adaptive trust](docs/CONTROL_PLANE.md)
