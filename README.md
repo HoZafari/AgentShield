@@ -19,6 +19,14 @@ The integration exercises real components across all five public repositories us
 
 [Reproducible adversarial evaluation and enterprise acceptance gates](docs/ASSURANCE.md): labelled authorization cases, concurrent replay, restart checks, and measured local verification latency. Developer-authored tests are not an independent pentest or production certification.
 
+## Advanced control-plane lab
+
+- [Identity, bounded delegation and adaptive trust](docs/CONTROL_PLANE.md)
+- [Local model evaluation, artifact pins and assurance dashboard](docs/EVALUATION_AND_PROVENANCE.md)
+- [Container isolation, Helm templates and abstract security model](docs/LAB_DEPLOYMENT.md)
+
+These are reference components and reproducible experiments, not a fully deployed enterprise platform. See each document for evidence and residual risks.
+
 ## Security design
 
 - Agent identity is authenticated independently from model prompts and tool arguments.
