@@ -24,7 +24,10 @@ def _b64e(value: bytes) -> str:
     return base64.urlsafe_b64encode(value).rstrip(b"=").decode("ascii")
 def _b64d(value: str) -> bytes:
     try:
-        return base64.urlsafe_b64decode(value + "=" * (-len(value) % 4))
+        decoded = base64.b64decode(value + "=" * (-len(value) % 4), altchars=b"-_", validate=True)
+        if _b64e(decoded) != value:
+            raise ProofError("non-canonical base64url component")
+        return decoded
     except Exception as exc:
         raise ProofError("malformed base64url component") from exc
 def _required_text(name: str, value: str, maximum: int = 512) -> None:
@@ -66,7 +69,7 @@ class SQLiteReplayStore:
     """Atomic one-time nonce store. Use durable shared storage for multi-worker deployments."""
     def __init__(self, path: str | Path) -> None:
         self.path = str(path)
-        if self.path == ":memory:":
+        if not self.path or self.path == ":memory:" or self.path.startswith("file:"):
             raise ProofError("in-memory replay stores are unsafe; use a durable SQLite file")
         Path(self.path).parent.mkdir(parents=True, exist_ok=True)
         with self._connect() as db:
@@ -112,7 +115,7 @@ class ProofIssuer:
               resource: str, input_digest: str, policy_version: str, approval_id: str,
               approval_digest: str, ttl_seconds: int = 60, now: int | None = None) -> str:
         current = int(time.time()) if now is None else int(now)
-        if not 1 <= ttl_seconds <= self.max_ttl_seconds:
+        if type(ttl_seconds) is not int or not 1 <= ttl_seconds <= self.max_ttl_seconds:
             raise ProofError("requested TTL exceeds issuer policy")
         binding = approval_binding(issuer=self.issuer, subject=subject, tenant=tenant,
             audience=audience, tool=tool, action=action, resource=resource,

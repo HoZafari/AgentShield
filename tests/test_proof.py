@@ -79,3 +79,20 @@ def test_invalid_key_material_is_rejected(tmp_path):
 def test_ephemeral_replay_store_is_rejected():
     with pytest.raises(ProofError, match="in-memory"):
         SQLiteReplayStore(":memory:")
+
+@pytest.mark.parametrize("suffix", ["=", "!", "\n"])
+def test_noncanonical_signature_is_rejected(issuer, suffix):
+    token = issue(issuer)
+    with pytest.raises(ProofError):
+        verify(issuer, token + suffix)
+    assert verify(issuer, token).action == "refund"
+
+@pytest.mark.parametrize("ttl", [True, 1.5])
+def test_noninteger_ttl_rejected_at_issuance(issuer, ttl):
+    with pytest.raises(ProofError):
+        issuer.issue(**context(), ttl_seconds=ttl, now=1000)
+
+@pytest.mark.parametrize("path", ["", "file::memory:"])
+def test_unsafe_replay_paths_rejected(path):
+    with pytest.raises(ProofError):
+        SQLiteReplayStore(path)
