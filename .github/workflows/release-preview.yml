@@ -1,5 +1,6 @@
 name: Publish 0.4.0 release candidate
 on:
+  pull_request:
   push:
     branches: [main]
     paths:
@@ -34,6 +35,7 @@ jobs:
           path: dist/
           if-no-files-found: error
   publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -61,6 +63,10 @@ jobs:
           set -euo pipefail
           if gh release view v0.4.0-rc.1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Release already exists; refusing to overwrite"
+            exit 1
+          fi
+          if git ls-remote --exit-code origin refs/tags/v0.4.0-rc.1 >/dev/null 2>&1; then
+            echo "Tag already exists; refusing to publish against an unverified tag"
             exit 1
           fi
           gh release create v0.4.0-rc.1 dist/*.whl dist/*.tar.gz dist/playground.html dist/SHA256SUMS \
