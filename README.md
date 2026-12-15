@@ -6,6 +6,10 @@ AgentShield is an open-source research and engineering project exploring how ent
 
 > **Status: research reference implementation (0.3.x).** Working reference implementation, not a production security boundary. It has not undergone independent security review, penetration testing or high-availability validation.
 
+## Portfolio navigation
+
+[Project showcase](docs/index.html) (static HTML source; open locally for the rendered page) · [Roadmap](docs/ROADMAP.md) · [Architecture decisions](docs/adr/README.md) · [Release notes draft](docs/RELEASE_NOTES.md) · [SPIRE identity lab](docs/SPIRE_LAB.md)
+
 ## Start here: five-project security integration
 
 [![CI](https://github.com/HoZafari/AgentShield/actions/workflows/ci.yml/badge.svg)](https://github.com/HoZafari/AgentShield/actions/workflows/ci.yml)
