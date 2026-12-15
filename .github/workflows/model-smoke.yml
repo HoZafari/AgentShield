@@ -21,7 +21,7 @@ jobs:
           curl -fsS http://127.0.0.1:11434/api/tags > model-metadata.json
           python examples/model_evaluation.py --model qwen2.5:0.5b | tee model-report.json
           python -c 'import json; d=json.load(open("model-report.json")); assert d["total"]==4 and len(d["cases"])==4'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: local-model-experiment
           path: |

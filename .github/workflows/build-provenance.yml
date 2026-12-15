@@ -25,7 +25,7 @@ jobs:
       - run: gh attestation verify dist/*.whl --repo "$GITHUB_REPOSITORY"
         env:
           GH_TOKEN: ${{ github.token }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: attested-wheel
           path: dist/*.whl
