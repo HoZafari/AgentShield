@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import unicodedata
 from dataclasses import dataclass
 from typing import Any
 
@@ -11,8 +12,8 @@ from agentshield.execution import ProofExecutor
 def _text(value: object, maximum: int = 256) -> str:
     if type(value) is not str or not value or len(value) > maximum or value.strip() != value:
         raise ValueError("invalid bounded string")
-    if any(ord(c) < 32 or ord(c) == 127 for c in value):
-        raise ValueError("control characters are forbidden")
+    if any(unicodedata.category(c) in {"Cc", "Cf", "Cs"} for c in value):
+        raise ValueError("control, formatting and surrogate characters are forbidden")
     return value
 
 
@@ -40,16 +41,26 @@ def parse_arguments(raw: object) -> dict[str, str]:
     return result
 
 
-@dataclass(frozen=True)
+def _encode(arguments: object) -> bytes:
+    return json.dumps(parse_arguments(arguments), sort_keys=True,
+                      separators=(",", ":"), ensure_ascii=True).encode("ascii")
+
+
+@dataclass(frozen=True, slots=True)
 class Proposal:
     name: str
     payload: bytes
 
+    def __post_init__(self) -> None:
+        _text(self.name, 128)
+        if type(self.payload) is not bytes or len(self.payload) > 16_384:
+            raise ValueError("bounded immutable payload required")
+        if _encode(self.payload.decode("ascii")) != self.payload:
+            raise ValueError("payload must use the canonical SDK encoding")
+
     @classmethod
     def from_call(cls, name: object, arguments: object) -> Proposal:
-        name = _text(name, 128)
-        return cls(name, json.dumps(parse_arguments(arguments), sort_keys=True,
-                                    separators=(",", ":"), ensure_ascii=True).encode("ascii"))
+        return cls(_text(name, 128), _encode(arguments))
 
 
 @dataclass(frozen=True)
@@ -72,7 +83,11 @@ class SecuritySDK:
         self._executor = executor
 
     def invoke(self, proposal: Proposal, *, proof: str, approved: ApprovedInvocation) -> Any:
-        if type(proposal) is not Proposal or proposal.name != approved.external_name:
+        if type(proposal) is not Proposal or type(approved) is not ApprovedInvocation:
+            raise PermissionError("typed invocation required")
+        # Revalidate at the final adapter boundary, including directly constructed values.
+        proposal.__post_init__()
+        if proposal.name != approved.external_name:
             raise PermissionError("tool name outside approved invocation")
         # No model-supplied identity, resource, approval or tenant is used here.
         # Sink ACLs must still enforce the approved resource and argument semantics.
