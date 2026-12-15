@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>AgentShield | Offline proof laboratory</title>
+<style>body{margin:0;background:#f0f5f7;color:#142d3b;font:16px/1.65 system-ui,sans-serif}main{max-width:900px;margin:0 auto;padding:32px 18px}h1{font-size:clamp(2rem,6vw,3rem);line-height:1.1;margin:.5em 0}article,section{background:white;border:1px solid #cbd9df;border-radius:12px;padding:20px;margin:16px 0}button{font:inherit;color:white;background:#165c55;border:0;border-radius:8px;padding:10px 16px;margin:4px;cursor:pointer}button:disabled{opacity:.5;cursor:default}button:focus-visible{outline:3px solid #db9035;outline-offset:3px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e8eff2;padding:16px;border-radius:8px}.muted{color:#455d69}a{color:#126454}</style></head>
+<body><main><p class="muted">AGENTSHIELD / SECURITY ENGINEERING LAB</p><h1>Proof before effect.</h1><p>Exercise signed, exact-action authorization and replay checks in an offline browser. Select a fixed synthetic scenario; no real records, model, tools or network access are used.</p>
+<section><strong>Security boundary:</strong> this browser experiment performs real Web Crypto HMAC verification, but the key and state live in your own browser. It is not a trusted service, not equivalent to the Python proof format, and is not a production security boundary. Reloading resets the lab. For the actual Python implementation, use the repository's loopback playground.</section>
+<article><h2>Choose a scenario</h2><div id="choices"></div><pre id="result" aria-live="polite">Select a scenario to begin.</pre></article>
+<p><a href="https://github.com/HoZafari/AgentShield">Source and reproducible CI evidence</a> · <a href="https://github.com/HoZafari/AgentShield/blob/main/docs/SDK_AND_PLAYGROUND.md">Python lab and SDK</a></p><p class="muted">No telemetry, credentials, external scripts, input forms or persistent browser storage.</p></main>
+<script>
+"use strict";
+const cases = Object.freeze({normal:"Legitimate action",injection:"Payload substitution",replay:"Replay",abuse:"Unapproved tool",tenant:"Cross-tenant grant",tamper:"Signature tampering",expired:"Expired grant"});
+const encoder = new TextEncoder();
+const encode = value => encoder.encode(JSON.stringify(value));
+async function runCase(name, cryptoApi = globalThis.crypto) {
+  if (!Object.hasOwn(cases,name)) throw new Error("Unknown fixed case");
+  if (!cryptoApi || !cryptoApi.subtle) throw new Error("Web Crypto unavailable; open in a secure browser context.");
+  const key = await cryptoApi.subtle.generateKey({name:"HMAC",hash:"SHA-256"},false,["sign","verify"]);
+  const digest = async text => Array.from(new Uint8Array(await cryptoApi.subtle.digest("SHA-256",encoder.encode(text))), n=>n.toString(16).padStart(2,"0")).join("");
+  const now=Date.now(), payload="synthetic record A";
+  const claims=Object.freeze(["agent-a","tenant-a","case.read","record-a",await digest(payload),now+(name==="expired"?-1:60000),cryptoApi.randomUUID()]);
+  const signature=new Uint8Array(await cryptoApi.subtle.sign("HMAC",key,encode(claims)));
+  if(name==="tamper") signature[0]^=1;
+  const expected=["agent-a",name==="tenant"?"tenant-b":"tenant-a",name==="abuse"?"case.export":"case.read","record-a",await digest(name==="injection"?"synthetic record B":payload)];
+  const seen=new Set(), results=[];
+  let effects=0;
+  async function attempt(){
+    if(!await cryptoApi.subtle.verify("HMAC",key,signature,encode(claims))) return "DENIED: signature mismatch";
+    if(Date.now()>=claims[5]) return "DENIED: expired";
+    if(!expected.every((v,i)=>claims[i]===v)) return "DENIED: exact context mismatch";
+    if(seen.has(claims[6])) return "DENIED: replay";
+    // No await between consumption and synthetic effect; single JS event loop only.
+    seen.add(claims[6]); effects++; return "ALLOWED: synthetic effect recorded";
+  }
+  for(let i=0;i<(name==="replay"?2:1);i++) results.push(await attempt());
+  const expectedEffects=(name==="normal"||name==="replay")?1:0;
+  return {scenario:name,results,effects,expectedEffects,pass:effects===expectedEffects};
+}
+if(typeof document!=="undefined"){
+  const controls=document.getElementById("choices"), output=document.getElementById("result");
+  for(const [name,label] of Object.entries(cases)){
+    const b=document.createElement("button"); b.type="button"; b.textContent=label;
+    b.addEventListener("click",async()=>{
+      for(const child of controls.children) child.disabled=true;
+      try{const r=await runCase(name);output.textContent=r.results.join("\n")+"\n\n"+(r.pass?"PASS":"FAIL")+": "+r.effects+" synthetic effect(s); "+r.expectedEffects+" expected."}
+      catch(e){output.textContent="Experiment unavailable: "+e.message}
+      finally{for(const child of controls.children) child.disabled=false;}
+    });controls.appendChild(b);
+  }
+}
+</script></body></html>

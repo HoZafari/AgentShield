@@ -1,7 +1,0 @@
-# Verified TLS identity and formal assurance
-
-The PEM adapter uses TLS 1.3, explicit trust anchors, mandatory client certificates and a strict X.509 validation mode. The verified leaf is then restricted to a configured SPIFFE trust domain and exact URI SAN allowlist. Tests establish real loopback TLS sessions, including rejection of unknown identities, absent client certificates and foreign CAs. See the [X.509-SVID specification](https://spiffe.io/docs/latest/spiffe-specs/x509-svid/). This adapter is for one externally administered trust bundle. It does not implement the SPIRE Workload API, certificate rotation, federation or revocation distribution. A trusted TLS server must call the adapter on the established socket; never trust a header or caller-supplied certificate. The demo HTTP API is not wired to it.
-
-TLC checks the small atomic authority model; a second model intentionally splits authorization from the side effect and requires a revocation-race counterexample. This is negative evidence demonstrating why the atomic model cannot prove real distributed execution safety. The checker verifies the model, not the Python implementation. Actual sinks need transactional fencing or an appropriate execution/reconciliation protocol; in-flight effects cannot be undone by revocation.
-
-The CI downloads a versioned TLC release and checks the pinned SHA-256 before executing. The counterexample must be a named invariant violation, not merely a nonzero process exit.

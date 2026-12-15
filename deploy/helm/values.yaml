@@ -1,3 +1,0 @@
-image: agentshield:lab
-imagePullPolicy: Never
-existingSecret: agentshield-demo
