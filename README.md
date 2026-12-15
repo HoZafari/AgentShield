@@ -6,6 +6,12 @@ AgentShield is an open-source research and engineering project exploring how ent
 
 > **Status: research reference implementation (0.3.x).** Working reference implementation, not a production security boundary. It has not undergone independent security review, penetration testing or high-availability validation.
 
+## Try the interactive security lab
+
+Run `pip install -e '.[dev]'` then `python -m agentshield.playground` and open http://127.0.0.1:8765. Five fixed scenarios execute real local proof checks and synthetic handlers; no external tools, credentials or arbitrary inputs.
+
+[SDK and framework adapters](docs/SDK_AND_PLAYGROUND.md) · [Research working paper](research/proof_bound_execution.md) · [GitHub Projects board setup](docs/PROJECTS_BOARD.md)
+
 ## Portfolio navigation
 
 [Project showcase](docs/index.html) (static HTML source; open locally for the rendered page) · [Roadmap](docs/ROADMAP.md) · [Architecture decisions](docs/adr/README.md) · [Release notes draft](docs/RELEASE_NOTES.md) · [SPIRE identity lab](docs/SPIRE_LAB.md)

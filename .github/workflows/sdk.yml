@@ -1,0 +1,27 @@
+name: SDK framework compatibility
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  adapters:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - dependency: langchain-core==1.9.5
+            case: test_langchain_real_message
+            module: langchain_core.messages
+          - dependency: semantic-kernel==1.48.0
+            case: test_semantic_kernel_real_message
+            module: semantic_kernel.contents
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e '.[dev]' "${{ matrix.dependency }}"
+      - run: python -c 'import importlib; importlib.import_module("${{ matrix.module }}")'
+      - run: python -m pytest tests/frameworks/test_adapters.py::${{ matrix.case }} -rA
