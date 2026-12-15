@@ -12,6 +12,10 @@ Run `pip install -e '.[dev]'` then `python -m agentshield.playground` and open h
 
 [SDK and framework adapters](docs/SDK_AND_PLAYGROUND.md) · [Research working paper](research/proof_bound_execution.md) · [GitHub Projects board setup](docs/PROJECTS_BOARD.md)
 
+## Durable execution research
+
+[PostgreSQL transactional effect boundary](docs/TRANSACTIONAL_SINK.md) · [Publication and independent-review checklist](docs/PUBLICATION_CHECKLIST.md). The optional PostgreSQL lab serializes revocation and one synthetic effect per approval; it is not integrated into the default API or a production service.
+
 ## Portfolio navigation
 
 [Project showcase](docs/index.html) (static HTML source; open locally for the rendered page) · [Roadmap](docs/ROADMAP.md) · [Architecture decisions](docs/adr/README.md) · [Release notes draft](docs/RELEASE_NOTES.md) · [SPIRE identity lab](docs/SPIRE_LAB.md)

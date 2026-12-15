@@ -117,7 +117,7 @@ class TransactionalSink:
         digest = _digest(payload)
         if (scope.tool, scope.action) != ("lab", "record"):
             raise PermissionError("unsupported operation")
-        self._verifier.verify_and_consume(token, input_digest=digest,
+        grant = self._verifier.verify_and_consume(token, input_digest=digest,
             approval_id=scope.approval_id, approval_digest=binding, **scope.context())
         with self._connect() as db:
             db.execute("SET LOCAL lock_timeout = '5s'")
@@ -133,7 +133,8 @@ class TransactionalSink:
                     for a, b in zip(row[:9], expected, strict=True)):
                 raise PermissionError("approval missing, revoked or mismatched")
             # Evaluate time AFTER acquiring the row lock; transaction start time is stale.
-            fresh = db.execute("SELECT clock_timestamp() < %s", (row[10],)).fetchone()[0]
+            fresh = db.execute("SELECT clock_timestamp() < LEAST(%s, to_timestamp(%s))",
+                               (row[10], grant.expires_at)).fetchone()[0]
             if not fresh:
                 raise PermissionError("approval expired")
             inserted = db.execute(
