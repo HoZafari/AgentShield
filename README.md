@@ -16,6 +16,10 @@ Run `pip install -e '.[dev]'` then `python -m agentshield.playground` and open h
 
 [PostgreSQL transactional effect boundary](docs/TRANSACTIONAL_SINK.md) · [Publication and independent-review checklist](docs/PUBLICATION_CHECKLIST.md). The optional PostgreSQL lab serializes revocation and one synthetic effect per approval; it is not integrated into the default API or a production service.
 
+## Offline browser playground
+
+[Browser laboratory source](docs/playground.html) · [0.4.0rc1 release notes](docs/RELEASE_0.4.0rc1.md). Download the HTML to execute seven fixed Web Crypto experiments locally without a service. This is a separate educational in-memory model, not the Python proof format or a production boundary.
+
 ## Portfolio navigation
 
 [Project showcase](docs/index.html) (static HTML source; open locally for the rendered page) · [Roadmap](docs/ROADMAP.md) · [Architecture decisions](docs/adr/README.md) · [Release notes draft](docs/RELEASE_NOTES.md) · [SPIRE identity lab](docs/SPIRE_LAB.md)

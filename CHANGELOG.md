@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0rc1 — Security engineering preview
+
+- Proof-bound dispatch, strict SDK parsing and optional framework adapters.
+- Transactional synthetic approval boundary, runtime labs and formal counterexample.
+- Offline Web Crypto playground, documented release evidence and responsible disclosure.
+- Experimental release candidate; no production certification.
+
 ## 0.3.0 — Runtime security foundations
 
 - Added explainable runtime prompt-injection indicators for instruction override, secret exfiltration, tool abuse, privileged-instruction references, and suspicious payload instructions.

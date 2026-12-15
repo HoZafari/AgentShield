@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "agentshield"
-version = "0.3.0"
+version = "0.4.0rc1"
 description = "Research-grade reference implementation for identity-aware authorization, runtime threat detection, and audit."
 readme = "README.md"
 requires-python = ">=3.11"
