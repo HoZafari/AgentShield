@@ -1,4 +1,4 @@
-"""Offline synthetic integration test of the five public security components."""
+"""Offline synthetic integration test of the AgentShield security components."""
 from __future__ import annotations
 
 import hashlib
@@ -10,15 +10,15 @@ from pathlib import Path
 
 from agentshield.proof import ProofError, ProofIssuer, SQLiteReplayStore, approval_binding
 from agentshield.audit import HashChainAuditLog
-from ragshield.engine import RAGSecurityEngine
-from ragshield.models import Document, Principal
-from ragshield.proof_gate import authorize_rag_operation, canonical_input_digest
-from mcp_guardian.integrity import manifest_digest, require_approved_manifest
-from mcp_guardian.models import ToolDefinition
-from mcp_guardian.proof_gate import authorize_mcp_tool_call
-from sentinelops.execution import ResponseExecutor
-from cloudsentinel.scanner import TerraformPlanScanner
-from cloudsentinel.proof_gate import authorize_cloud_change
+from agentshield.rag.engine import RAGSecurityEngine
+from agentshield.rag.models import Document, Principal
+from agentshield.rag.proof_gate import authorize_rag_operation, canonical_input_digest
+from agentshield.mcp.integrity import manifest_digest, require_approved_manifest
+from agentshield.mcp.models import ToolDefinition
+from agentshield.mcp.proof_gate import authorize_mcp_tool_call
+from agentshield.integrations.soc.execution import ResponseExecutor
+from agentshield.integrations.terraform.scanner import TerraformPlanScanner
+from agentshield.integrations.terraform.proof_gate import authorize_cloud_change
 
 
 def require(condition, label):
@@ -62,7 +62,7 @@ def run(directory: Path):
     ids = [d.document_id for d in docs]
     query = "opening hours"
     payload = dict(operation="retrieve", tenant="bank-a", collection="kb", document_ids=ids, query=query)
-    token, ctx = mint("rag", "ragshield.documents", "retrieve", "rag://bank-a/kb", payload, "a-rag")
+    token, ctx = mint("rag", "agentshield.rag.documents", "retrieve", "rag://bank-a/kb", payload, "a-rag")
     rag_args = dict(ctx, operation="retrieve", collection="kb", document_ids=ids, query=query)
     denied(lambda: authorize_rag_operation(proof, token, **dict(rag_args, tenant="bank-b")),
            "cross-tenant proof accepted")
@@ -93,7 +93,7 @@ def run(directory: Path):
 
     parameters = {"reason": "synthetic finding"}
     payload = dict(incident_id="INC-1", action="create_ticket", target="case-queue", parameters=parameters)
-    token, ctx = mint("soc", "sentinelops.response", "create_ticket",
+    token, ctx = mint("soc", "agentshield.soc.response", "create_ticket",
                       "incident:INC-1:case-queue", payload, "a-soc")
     dispatched = []
     executor = ResponseExecutor(proof, {"create_ticket": lambda t, i, target, raw: dispatched.append(raw)})
@@ -117,7 +117,7 @@ def run(directory: Path):
     digest = hashlib.sha256(raw).hexdigest()
     payload = dict(provider="aws", account_id="demo", region="eu-west-1", action="apply",
                    resource_ids=["aws_s3_bucket.demo"], plan_digest=digest)
-    token, ctx = mint("cloud", "cloudsentinel.apply", "apply", "cloud://aws/demo/eu-west-1", payload, "a-cloud")
+    token, ctx = mint("cloud", "agentshield.terraform.apply", "apply", "cloud://aws/demo/eu-west-1", payload, "a-cloud")
     cloud_args = dict(ctx, **payload)
     denied(lambda: authorize_cloud_change(proof, token, **dict(cloud_args, plan_digest="0" * 64)),
            "altered plan accepted")
