@@ -204,3 +204,10 @@ class ProofIssuer:
             input_digest=claims["input_digest"], policy_version=claims["policy_version"],
             approval_id=claims["approval_id"], approval_digest=claims["approval_digest"],
             issued_at=iat, expires_at=exp, nonce=nonce, key_id=kid)
+
+
+def canonical_input_digest(payload: Mapping[str, Any]) -> str:
+    """SHA-256 of the canonical JSON encoding used by every proof gate."""
+    encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"),
+                         ensure_ascii=False, allow_nan=False).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "agentshield"
-version = "0.4.0rc1"
+version = "0.5.0.dev0"
 description = "Research-grade reference implementation for identity-aware authorization, runtime threat detection, and audit."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -23,7 +23,7 @@ packages = ["src/agentshield"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-q"
+addopts = "-q --import-mode=importlib"
 
 [tool.ruff]
 line-length = 100
