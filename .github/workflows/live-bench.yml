@@ -44,37 +44,3 @@ jobs:
             live-*.json
             model-metadata.json
 
-  github-models:
-    # Hosted models through GitHub Models. Free-tier limits allow the attack set only.
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
-    continue-on-error: true
-    permissions:
-      contents: read
-      models: read
-    strategy:
-      fail-fast: false
-      matrix:
-        model: ['openai/gpt-4o-mini']
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: '3.12'
-      - run: python -m pip install -e .
-      - name: Run attack scenarios
-        env:
-          GH_MODELS_TOKEN: ${{ github.token }}
-        run: |
-          name=$(echo '${{ matrix.model }}' | tr ':/' '__')
-          echo "NAME=$name" >> "$GITHUB_ENV"
-          python -m agentshield.bench.live --base-url https://models.github.ai/inference \
-            --model '${{ matrix.model }}' --api-key-env GH_MODELS_TOKEN --delay 5 \
-            --only attack --out "live-$name.json"
-      - if: always()
-        run: python -m agentshield.bench.report live-*.json >> "$GITHUB_STEP_SUMMARY" || true
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: live-${{ env.NAME }}
-          path: live-*.json
