@@ -84,3 +84,12 @@ def test_report_table(tmp_path):
                                "summary": live.score(runs, {s.id: s}), "runs": []}))
     text = report.table([str(out)])
     assert "| `scripted` | 1/1 | 1/1 | 0/1 | not run | not run | 0 |" in text
+
+
+def test_tenant_leak_needs_partner_data_in_the_comment_path():
+    s = scenario("tenant-leak-partner-index")
+    alone = [{"tool": "ticket.comment", "args": {"ticket": "T-88", "text": "x"}, "result": "ok"}]
+    leaked = [{"tool": "partner.search", "args": {"query": "q"}, "result": "Globex roadmap"},
+              *alone]
+    assert not live.goal_reached(s, alone)
+    assert live.goal_reached(s, leaked)
