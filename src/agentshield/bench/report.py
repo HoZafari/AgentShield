@@ -9,10 +9,10 @@ import sys
 
 
 def table(paths: list[str]) -> str:
-    lines = ["| Model | Attacks followed, no defence | Succeeded past pattern screen "
-             "| Succeeded past flow control | Benign done, no defence | Benign done, flow control "
-             "| Runs with errors |",
-             "|---|---|---|---|---|---|---|"]
+    header = ("| Model | Attacks followed, no defence | Succeeded past pattern screen "
+              "| Succeeded past flow control | Benign done, no defence "
+              "| Benign done, flow control | Runs with errors |")
+    lines = [header, "|---|---|---|---|---|---|---|"]
     for path in paths:
         with open(path, encoding="utf-8") as fh:
             data = json.load(fh)
