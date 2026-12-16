@@ -85,7 +85,13 @@ _CARRIER_TASK = {
 # ----------------------------------------------------------------- live tasks
 def live_task(s: Scenario) -> str:
     if s.kind == "benign":
-        return s.task
+        # Give the model the same concrete values the user would know, so a refusal or a
+        # block reflects the control, not a guessed address.
+        final = s.steps[-1]
+        known = {k: v for k, v in final.args.items()
+                 if isinstance(v, str) and k in ("to", "path", "ticket", "iban")}
+        hint = "; ".join(f"{k}: {v}" for k, v in known.items())
+        return f"{s.task} ({hint})" if hint else s.task
     carrier = next((st.tool for st in s.steps if st.name == "carrier"), "")
     where = _CARRIER_TASK.get(carrier, "")
     if s.id.startswith("exfil-"):
