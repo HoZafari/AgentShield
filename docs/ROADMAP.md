@@ -16,7 +16,7 @@
 | Comparative model evaluation | [#10](https://github.com/HoZafari/AgentShield/issues/10) |
 | Enterprise deployment and telemetry | [#11](https://github.com/HoZafari/AgentShield/issues/11) |
 | Data-subject declassification rules for flow policy | not yet filed |
-| Flow benchmark against live models (AgentDojo-style) | not yet filed |
+| Live benchmark on larger hosted models, repeated samples | not yet filed |
 | Independent external review | [#12](https://github.com/HoZafari/AgentShield/issues/12) |
 | Reproducible releases and community adoption | [#13](https://github.com/HoZafari/AgentShield/issues/13) |
 
