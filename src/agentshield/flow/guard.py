@@ -128,16 +128,22 @@ class FlowGuard:
         return self._label_and_record(origin, value, confidentiality, integrity,
                                       tenant or self.policy.tenant)
 
-    def record(self, tool: str, result: Any) -> Labeled[Any]:
-        """Label a tool result according to policy and add it to the session."""
+    def record(self, tool: str, result: Any, *, inputs: Label | None = None) -> Labeled[Any]:
+        """Label a tool result according to policy and add it to the session.
+
+        ``inputs`` is the joined label of the call's arguments. It is folded into
+        the output only when the tool's output spec sets ``preserve_inputs``, so a
+        transforming tool cannot launder its inputs down to its declared label.
+        """
         spec = self._spec(tool)
         out = spec.output
         if out is None:
             # A tool without a declared output (a pure sink) returns trusted, public data:
             # status codes and ids the host produced itself.
             return Labeled(result, Label.bottom())
+        preserve = inputs if (out.preserve_inputs and inputs is not None) else None
         return self._label_and_record(tool, result, out.confidentiality, out.integrity,
-                                      out.tenant or self.policy.tenant)
+                                      out.tenant or self.policy.tenant, preserve=preserve)
 
     def trifecta(self) -> dict[str, bool]:
         """Report the three conditions that make exfiltration possible in this session."""
@@ -289,7 +295,11 @@ class FlowGuard:
                 policy_version=self.policy.version, approval_id=approval_id,
                 approval_digest=decision.approval_digest)
         result = handler(**{k: unwrap(v) for k, v in arguments.items()})
-        return self.record(tool, result)
+        spec = self.policy.tool(tool)
+        inputs = None
+        if spec is not None and spec.output is not None and spec.output.preserve_inputs:
+            inputs = join_all([self._arg_label(v) for v in arguments.values()])
+        return self.record(tool, result, inputs=inputs)
 
     def approve(self, decision: Decision, *, approval_id: str, ttl_seconds: int = 60) -> str:
         """Mint a proof for one decision. Call only from the human approval path."""
@@ -318,10 +328,13 @@ class FlowGuard:
         return Label.bottom() if self.isolated_planner else self._session.context
 
     def _label_and_record(self, origin: str, value: Any, conf: Confidentiality,
-                          integ: Integrity, tenant: str) -> Labeled[Any]:
+                          integ: Integrity, tenant: str, *,
+                          preserve: Label | None = None) -> Labeled[Any]:
         self._session.step += 1
         source = Source(self._session.step, origin, conf, integ, tenant)
         label = Label(conf, integ, frozenset({tenant}), (source,))
+        if preserve is not None:
+            label = label.join(preserve)
         if not self.isolated_planner:
             self._session.context = self._session.context.join(label)
         return Labeled(value, label)

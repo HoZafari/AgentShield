@@ -40,6 +40,12 @@ class OutputSpec:
     integrity: Integrity = Integrity.TRUSTED
     # Tenant that owns the returned data. None means the session tenant.
     tenant: str | None = None
+    # When true, the labels of the call's arguments are joined into this output,
+    # so a tool that transforms data cannot downgrade it below what it was given.
+    # Set it on any tool that returns something derived from its inputs (a
+    # summary, a translation, a reformat); leave it false for a pure source that
+    # fetches fresh data. This closes the label-laundering gap (docs/POLICY_ATTACKS.md).
+    preserve_inputs: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -107,12 +113,14 @@ class FlowPolicy:
 def _output(name: str, raw: Any) -> OutputSpec | None:
     if raw is None:
         return None
-    if not isinstance(raw, dict) or set(raw) - {"confidentiality", "integrity", "tenant"}:
+    if not isinstance(raw, dict) or set(raw) - {"confidentiality", "integrity", "tenant",
+                                                "preserve_inputs"}:
         raise ValueError(f"tool {name}: invalid output spec")
     return OutputSpec(
         confidentiality=Confidentiality.parse(raw.get("confidentiality", "internal")),
         integrity=Integrity.parse(raw.get("integrity", "trusted")),
         tenant=raw.get("tenant"),
+        preserve_inputs=bool(raw.get("preserve_inputs", False)),
     )
 
 
