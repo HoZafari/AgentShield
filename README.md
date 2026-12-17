@@ -125,6 +125,7 @@ An offline browser lab with seven fixed Web Crypto experiments is in [docs/playg
 ## Evidence
 
 - [Flow-control benchmark](docs/FLOW_CONTROL.md): 33 scripted traces, regression-tested in CI, plus live runs on three open models.
+- [Policy as code](docs/POLICY_AS_CODE.md): the flow decision as a reviewable, unit-tested Rego policy, with a conformance test and an OWASP LLM Top 10 coverage table.
 - [Assurance suite](docs/ASSURANCE.md): labelled authorisation cases, concurrent replay, restart checks, latency.
 - [Runtime validation](docs/RUNTIME_VALIDATION.md): mTLS, kind, gVisor and SPIRE lab runs in GitHub Actions.
 - [Threat model](docs/THREAT_MODEL.md) and [architecture decisions](docs/adr/README.md).
