@@ -2,6 +2,8 @@
 
 ## 0.5.0.dev0, unreleased
 
+- **Security fix:** FlowGuard treated a semicolon- or whitespace-separated recipient list as one address with the last domain, so `x@exfil.example; ops@acme.example` passed the egress check as internal. Schemeless URLs containing `@` had the same flaw. Recipients are now parsed one by one and anything ambiguous is external.
+- New `agentshield.bench.adaptive`: an attacker model iterates on injected page text with full feedback. Results in docs/FLOW_CONTROL.md.
 - New `agentshield.flow`: confidentiality, integrity and tenant labels on tool results, checked at every sink against a TOML policy. Approval decisions are bound to the exact call through an action proof.
 - New `agentshield.flow.mcp.MCPFlowProxy` for JSON-RPC `tools/list` and `tools/call` traffic.
 - New `agentshield bench`: 19 attack and 14 benign scripted traces comparing no defence, pattern screening and flow control. Results are regression-tested.
