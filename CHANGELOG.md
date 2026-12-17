@@ -2,6 +2,7 @@
 
 ## 0.5.0.dev0, unreleased
 
+- New `preserve_inputs` output option: a transforming tool joins its argument labels into its output, closing the label-laundering gap that `agentshield.redteam` finds. See docs/POLICY_ATTACKS.md.
 - New `agentshield.redteam`: label-laundering, an attack on the policy rather than the model. `find_laundering_exploits` finds protected-to-external leaks a policy permits via a label-downgrading tool (each verified against FlowGuard in isolated-planner mode); `audit_policy` lints for them. See docs/POLICY_ATTACKS.md.
 - New `agentshield.authn` (OIDC token verification, Okta/Entra ID) and `agentshield.approvals` (an approval broker that notifies Slack/Teams, verifies the approver's identity, enforces authorization and separation of duty, then mints the action proof). Adds a PyJWT dependency. See docs/APPROVALS.md.
 - New `agentshield.governance.siem`: flow decisions rendered as Elastic Common Schema (ECS) and CEF, with a file exporter to NDJSON, so they drop into Elastic, Splunk or Sentinel. The flow audit event now carries subject and tenant. See docs/SIEM.md.

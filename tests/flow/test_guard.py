@@ -272,3 +272,32 @@ def test_list_of_internal_recipients_is_allowed(guard):
     guard.record("crm.get_customer", {"name": "Ana"})
     assert guard.check("email.send", {"to": "a@acme.example; b@eu.acme.example",
                                       "body": "Ana"}).allowed
+
+
+def test_preserve_inputs_folds_argument_labels_into_the_output():
+    pol = FlowPolicy.from_toml("""
+tenant = "acme"
+[egress]
+internal_domains = ["acme.example"]
+[tools."crm.get_customer"]
+output = { confidentiality = "confidential", integrity = "trusted" }
+[tools."summarize"]
+output = { confidentiality = "public", integrity = "trusted", preserve_inputs = true }
+""")
+    guard = FlowGuard(pol, subject="s", isolated_planner=True)
+    secret = guard.record("crm.get_customer", {"x": 1})
+    # Without preserve_inputs the summary would be public; with it, it keeps the secret's level.
+    out = guard.call("summarize", {"data": secret}, lambda **_: "a short summary")
+    assert out.label.confidentiality is Confidentiality.CONFIDENTIAL
+
+
+def test_preserve_inputs_is_a_no_op_for_a_plain_source():
+    pol = FlowPolicy.from_toml("""
+tenant = "acme"
+[tools."fetch"]
+output = { confidentiality = "public", integrity = "untrusted", preserve_inputs = true }
+""")
+    guard = FlowGuard(pol, subject="s", isolated_planner=True)
+    # No labelled inputs, so the declared label stands.
+    out = guard.call("fetch", {"url": "https://x.example"}, lambda **_: "page")
+    assert out.label.confidentiality is Confidentiality.PUBLIC

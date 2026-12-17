@@ -65,13 +65,23 @@ for f in audit_policy(policy):
 #   argument sink for protected data
 ```
 
-## The fix direction
+## The fix
 
-The durable fix is to let a tool's output **preserve its input label**: join the
-argument labels into the declared output for tools that transform data rather
-than fetch it. That closes laundering while keeping the declaration model for
-pure sources. It is a policy-schema and `FlowGuard` change, tracked as follow-up;
-until then, the linter is the guard rail.
+A tool's output can now **preserve its input label**. Set `preserve_inputs = true`
+on the output spec of any tool that transforms data rather than fetching it (a
+summary, a translation, a reformat), and `FlowGuard` joins the argument labels
+into the output, so the tool can no longer downgrade what it was given:
+
+```toml
+[tools."notes.summarize"]
+output = { confidentiality = "public", integrity = "trusted", preserve_inputs = true }
+```
+
+With that set, the exploit above is denied: the summary of a confidential record
+carries the confidential label to the sink. `find_laundering_exploits` and
+`audit_policy` both treat a `preserve_inputs` tool as safe. Leave it false for a
+pure source that fetches fresh data; the finder still flags any transforming tool
+that forgets it.
 
 ## Limits
 
