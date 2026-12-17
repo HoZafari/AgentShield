@@ -125,6 +125,7 @@ An offline browser lab with seven fixed Web Crypto experiments is in [docs/playg
 ## Evidence
 
 - [Flow-control benchmark](docs/FLOW_CONTROL.md): 33 scripted traces, regression-tested in CI, plus live runs on three open models.
+- [Attacking the policy, not the model](docs/POLICY_ATTACKS.md): an automated finder and linter for label-laundering, a leak class that defeats declaration-based flow control.
 - [Authenticated approvals](docs/APPROVALS.md): a human approves from Slack or Teams, with their identity verified by OIDC (Okta, Entra ID) and separation of duty enforced.
 - [SIEM integration](docs/SIEM.md): flow decisions as ECS and CEF, for Elastic, Splunk or Sentinel.
 - [Policy as code](docs/POLICY_AS_CODE.md): the flow decision as a reviewable, unit-tested Rego policy, with a conformance test and an OWASP LLM Top 10 coverage table.
