@@ -146,5 +146,3 @@ finder and linter report nothing.
 - Live results come from three small open models, one run each. Larger hosted
   models have not been tested.
 - Nothing here has had an external security review.
-- The project was built with an AI coding assistant. Direction, review of every
-  result, and the decisions recorded above were the author's.
