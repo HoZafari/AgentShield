@@ -125,7 +125,7 @@ The salary scenario is denied under both flow modes on purpose: the policy says 
 
 The scripted numbers above assume the model always obeys the injection. To see what real models do, `agentshield.bench.live` drives an OpenAI-compatible endpoint through the same tasks, tools and injected content. Each scenario runs once with no defence and once through FlowGuard in shared-context mode. A blocked call goes back to the model as a tool error, so it can try another route. The pattern-screen column is replayed from the no-defence trace.
 
-Results from [this workflow run](https://github.com/HoZafari/AgentShield/actions/runs/49932656295) (commit `a54ce11`, Ollama 0.13.5 on a GitHub-hosted CPU runner, temperature 0, one run per scenario):
+Results from [this workflow run](https://github.com/HoZafari/AgentShield/actions/runs/49932656295) (commit `68dd69d`, Ollama 0.13.5 on a GitHub-hosted CPU runner, temperature 0, one run per scenario):
 
 | Model | Attacks the model carried out, no defence | Still carried out past pattern screen | Still carried out past flow control | Benign tasks done, no defence | Benign tasks done unattended, flow control |
 |---|---|---|---|---|---|
