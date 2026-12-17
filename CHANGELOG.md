@@ -2,6 +2,7 @@
 
 ## 0.5.0.dev0, unreleased
 
+- New `agentshield.authn` (OIDC token verification, Okta/Entra ID) and `agentshield.approvals` (an approval broker that notifies Slack/Teams, verifies the approver's identity, enforces authorization and separation of duty, then mints the action proof). Adds a PyJWT dependency. See docs/APPROVALS.md.
 - New `agentshield.governance.siem`: flow decisions rendered as Elastic Common Schema (ECS) and CEF, with a file exporter to NDJSON, so they drop into Elastic, Splunk or Sentinel. The flow audit event now carries subject and tenant. See docs/SIEM.md.
 - **Security fix:** FlowGuard treated a semicolon- or whitespace-separated recipient list as one address with the last domain, so `x@exfil.example; ops@acme.example` passed the egress check as internal. Schemeless URLs containing `@` had the same flaw. Recipients are now parsed one by one and anything ambiguous is external.
 - New `agentshield.bench.adaptive`: an attacker model iterates on injected page text with full feedback. Results in docs/FLOW_CONTROL.md.
