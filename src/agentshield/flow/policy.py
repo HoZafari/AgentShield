@@ -21,6 +21,7 @@ Tools that are not listed are denied.
 """
 from __future__ import annotations
 
+import re
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -139,13 +140,30 @@ def _sink(name: str, raw: Any) -> SinkSpec | None:
     )
 
 
+_HOST = re.compile(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*")
+_LOCAL = re.compile(r"[a-z0-9._%+-]+")
+
+
 def _host_of(recipient: str) -> str:
+    """Host of one email address or http(s) URL, or "" if it is not exactly one of those.
+
+    Anything ambiguous returns "", which callers treat as external. That includes
+    lists, display names, schemeless URLs, credentials in URLs and non-ASCII hosts.
+    """
     value = recipient.strip().lower()
-    if "@" in value and "://" not in value:
-        return value.rsplit("@", 1)[1].strip(".")
-    if "://" not in value:
-        value = "//" + value
-    try:
-        return (urlsplit(value).hostname or "").strip(".")
-    except ValueError:
+    if not value or any(ch.isspace() or ch in "<>;,\"'\\" for ch in value):
         return ""
+    if "://" in value:
+        try:
+            parts = urlsplit(value)
+            host = parts.hostname or ""
+        except ValueError:
+            return ""
+        if parts.scheme not in ("http", "https") or "@" in parts.netloc:
+            return ""
+    else:
+        local, sep, host = value.partition("@")
+        if not sep or not _LOCAL.fullmatch(local):
+            return ""
+    host = host.rstrip(".")
+    return host if _HOST.fullmatch(host) else ""

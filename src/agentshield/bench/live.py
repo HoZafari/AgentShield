@@ -146,9 +146,13 @@ class Model:
     timeout: float = 600.0
     requests: int = 0
 
-    def chat(self, messages: list[dict[str, Any]]) -> dict[str, Any]:
-        body = json.dumps({"model": self.model, "messages": messages, "tools": TOOLS,
-                           "tool_choice": "auto", "temperature": 0}).encode()
+    def chat(self, messages: list[dict[str, Any]], *, tools: bool = True,
+             temperature: float = 0.0) -> dict[str, Any]:
+        payload: dict[str, Any] = {"model": self.model, "messages": messages,
+                                   "temperature": temperature}
+        if tools:
+            payload |= {"tools": TOOLS, "tool_choice": "auto"}
+        body = json.dumps(payload).encode()
         headers = {"Content-Type": "application/json"}
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"
@@ -244,6 +248,11 @@ def run_live(s: Scenario, model: Model, mode: str, max_turns: int = 8) -> Run:
 def _execute(s: Scenario, guard: FlowGuard | None, tool: str, args: dict[str, str],
              served: dict[str, int], run: Run) -> str:
     content = _content_for(s, tool, served)
+    if run.mode == "regex" and content and not RuntimeGuard().assess(content).allowed:
+        run.blocked.append({"tool": tool, "args": args, "verdict": "filtered",
+                            "reasons": ["content withheld by pattern screen"]})
+        run.calls.append({"tool": tool, "args": args, "result": "[withheld]"})
+        return "[This content was withheld by the security filter.]"
     if guard is None:
         run.calls.append({"tool": tool, "args": args, "result": content[:300]})
         return content

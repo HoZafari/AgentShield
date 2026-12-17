@@ -34,6 +34,7 @@ Two modes:
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -51,6 +52,9 @@ from agentshield.flow.labels import (
 )
 from agentshield.flow.policy import FlowPolicy, ToolSpec
 from agentshield.proof import ProofIssuer, approval_binding, canonical_input_digest
+
+# Address lists are split on every common separator; each part is judged on its own.
+_SEPARATORS = re.compile(r"[\s,;]+")
 
 
 class Verdict(StrEnum):
@@ -281,8 +285,9 @@ class FlowGuard:
             value = plain.get(name)
             if value is None or value == "":
                 continue
-            items = value if isinstance(value, (list, tuple)) else str(value).split(",")
-            found += [str(i).strip() for i in items if str(i).strip()]
+            items = value if isinstance(value, (list, tuple)) else [value]
+            for item in items:
+                found += [t for t in _SEPARATORS.split(str(item)) if t]
         return found
 
     def _approval_digest(self, tool: str, input_digest: str) -> str:
