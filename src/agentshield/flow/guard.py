@@ -351,6 +351,7 @@ class FlowGuard:
                 "reasons": list(decision.reasons),
                 "sources": [s.describe() for s in decision.blame],
                 "input_digest": decision.input_digest,
+                "subject": self.subject, "tenant": self.policy.tenant,
             })
         return decision
 
