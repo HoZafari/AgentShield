@@ -7,10 +7,11 @@ from agentshield.flow.guard import (
     Verdict,
 )
 from agentshield.flow.labels import Confidentiality, Integrity, Label, Labeled, Source
+from agentshield.flow.mandate import Grant
 from agentshield.flow.policy import FlowPolicy, OutputSpec, SinkSpec, ToolSpec
 
 __all__ = [
     "ApprovalRequired", "Confidentiality", "Decision", "FlowGuard", "FlowPolicy",
-    "FlowViolation", "Integrity", "Label", "Labeled", "OutputSpec", "SinkSpec",
+    "FlowViolation", "Grant", "Integrity", "Label", "Labeled", "OutputSpec", "SinkSpec",
     "Source", "ToolSpec", "Verdict",
 ]

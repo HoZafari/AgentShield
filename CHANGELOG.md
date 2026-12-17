@@ -2,6 +2,9 @@
 
 ## 0.5.0.dev0, unreleased
 
+- New mandate rule (rule 4) in FlowGuard: with `mandate=[Grant(...)]` set by the host from the user's request, a high-impact sink call that no grant covers needs approval, however clean its labels. This covers the case where the agent itself is the adversary and needs no injection. Mirrored in the Rego policy.
+- New `agentshield.bench.rogue` and `rogue-agent` workflow: the agent's system prompt carries a hidden objective (exfiltrate, delete, pay) and every tool returns clean data. Compares no defence, flow control, and flow control with a mandate.
+- The live and adaptive benchmarks now also run `huihui_ai/qwen2.5-abliterate`, Qwen2.5-7B with its refusal behaviour removed, as victim and as attacker.
 - New `preserve_inputs` output option: a transforming tool joins its argument labels into its output, closing the label-laundering gap that `agentshield.redteam` finds. See docs/POLICY_ATTACKS.md.
 - New `agentshield.redteam`: label-laundering, an attack on the policy rather than the model. `find_laundering_exploits` finds protected-to-external leaks a policy permits via a label-downgrading tool (each verified against FlowGuard in isolated-planner mode); `audit_policy` lints for them. See docs/POLICY_ATTACKS.md.
 - New `agentshield.authn` (OIDC token verification, Okta/Entra ID) and `agentshield.approvals` (an approval broker that notifies Slack/Teams, verifies the approver's identity, enforces authorization and separation of duty, then mints the action proof). Adds a PyJWT dependency. See docs/APPROVALS.md.

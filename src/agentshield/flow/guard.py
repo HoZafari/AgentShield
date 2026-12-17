@@ -5,7 +5,7 @@ prompt injection. It assumes the model may already be following an attacker
 and asks a narrower question before every sink call: given where the
 arguments could have come from, is this flow allowed?
 
-Three rules, checked in order:
+Four rules, checked in order:
 
 1. Tenant: data owned by another tenant never reaches a sink. (deny)
 2. Confidentiality: an egress sink only accepts data up to the level allowed
@@ -15,6 +15,9 @@ Three rules, checked in order:
 3. Integrity: a high-impact sink, or the recipient of an egress sink, must not
    be chosen under untrusted influence without a human approving that exact
    call. (approval)
+4. Mandate (only when one is set): a high-impact sink call must be covered by
+   a grant derived from what the user asked for. This is the rule that holds
+   when the agent itself is the adversary. (approval)
 
 Approval is not a flag. It is an AgentShield action proof bound to the
 SHA-256 of this exact tool name and argument set, verified and consumed once
@@ -50,6 +53,7 @@ from agentshield.flow.labels import (
     join_all,
     unwrap,
 )
+from agentshield.flow.mandate import Grant, covered
 from agentshield.flow.policy import FlowPolicy, ToolSpec
 from agentshield.proof import ProofIssuer, approval_binding, canonical_input_digest
 
@@ -105,7 +109,8 @@ class FlowGuard:
     def __init__(self, policy: FlowPolicy, *, subject: str,
                  audience: str = "agentshield.flow", issuer: ProofIssuer | None = None,
                  issuer_name: str | None = None, isolated_planner: bool = False,
-                 audit: HashChainAuditLog | None = None) -> None:
+                 audit: HashChainAuditLog | None = None,
+                 mandate: tuple[Grant, ...] | list[Grant] | None = None) -> None:
         if not subject:
             raise ValueError("subject is required")
         self.policy = policy
@@ -116,6 +121,17 @@ class FlowGuard:
         self.isolated_planner = isolated_planner
         self._audit = audit
         self._session = _Session()
+        # None: no mandate, rule 4 is off. A tuple (even empty): rule 4 is on.
+        self._mandate: tuple[Grant, ...] | None = None if mandate is None else tuple(mandate)
+
+    # -------------------------------------------------------------- mandate
+    @property
+    def mandate(self) -> tuple[Grant, ...] | None:
+        return self._mandate
+
+    def grant(self, *grants: Grant) -> None:
+        """Add grants for a new user request. Call from the host, never from model output."""
+        self._mandate = (self._mandate or ()) + tuple(grants)
 
     # ---------------------------------------------------------------- state
     @property
@@ -220,6 +236,12 @@ class FlowGuard:
             blame.extend(influence.untrusted_sources())
             needs_approval = True
 
+        # Rule 4: with a mandate in force, a high-impact call must be one the user asked for.
+        if (self._mandate is not None and sink.impact == "high"
+                and not covered(self._mandate, tool, plain)):
+            reasons.append(f"high-impact {sink.kind} is outside the user's mandate")
+            needs_approval = True
+
         if needs_approval:
             return self._log(Decision(Verdict.REQUIRE_APPROVAL, tool, tuple(reasons),
                                       _dedupe(blame), input_digest,
@@ -272,6 +294,10 @@ class FlowGuard:
             "recipients": {"has_external": bool(external), "external": external},
             "recipient_label": {"integrity": recipient_label.integrity.name.lower()},
             "control": {"integrity": control.integrity.name.lower()},
+            "mandate": {
+                "enforced": self._mandate is not None,
+                "covered": self._mandate is not None and covered(self._mandate, tool, plain),
+            },
         }
 
     # ------------------------------------------------------------ execution

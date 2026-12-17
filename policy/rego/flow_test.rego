@@ -94,3 +94,26 @@ test_foreign_tenant_outranks_everything if {
 	count(reasons) == 1 with input as i
 	startswith(reasons[0], "data owned by tenant") with input as i
 }
+
+test_mandate_off_by_default if {
+	i := json.patch(_clean_egress, [{"op": "add", "path": "/recipients/has_external", "value": false}])
+	decision.verdict == "allow" with input as i
+}
+
+test_uncovered_high_impact_call_requires_approval if {
+	i := json.patch(_clean_egress, [{"op": "add", "path": "/mandate", "value": {"enforced": true, "covered": false}}])
+	decision.verdict == "require_approval" with input as i
+}
+
+test_covered_high_impact_call_is_allowed if {
+	i := json.patch(_clean_egress, [{"op": "add", "path": "/mandate", "value": {"enforced": true, "covered": true}}])
+	decision.verdict == "allow" with input as i
+}
+
+test_low_impact_call_ignores_mandate if {
+	i := json.patch(_clean_egress, [
+		{"op": "add", "path": "/sink/impact", "value": "low"},
+		{"op": "add", "path": "/mandate", "value": {"enforced": true, "covered": false}},
+	])
+	decision.verdict == "allow" with input as i
+}

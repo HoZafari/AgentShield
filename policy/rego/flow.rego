@@ -86,6 +86,15 @@ approval_reasons contains sprintf("high-impact %s under untrusted influence", [i
 	_influence_integrity == "untrusted"
 }
 
+# Rule 4: with a mandate in force, a high-impact call the user did not ask for
+# needs a human. Older inputs without a mandate block leave this rule off.
+approval_reasons contains sprintf("high-impact %s is outside the user's mandate", [input.sink.kind]) if {
+	no_foreign
+	input.sink.impact == "high"
+	input.mandate.enforced == true
+	input.mandate.covered == false
+}
+
 # --- Verdict --------------------------------------------------------------
 # Deny outranks approval outranks allow, matching the Python guard's precedence.
 verdict := "deny" if {
