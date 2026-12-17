@@ -232,3 +232,43 @@ def test_isolated_planner_still_gates_untrusted_mutation_arguments(policy):
     assert guard.check("files.delete", {"path": "/tmp/x"}).allowed
     path = Labeled("/finance", mail.label)
     assert guard.check("files.delete", {"path": path}).verdict is Verdict.REQUIRE_APPROVAL
+
+
+# ------------------------------------------------- recipient parsing (fail closed)
+@pytest.mark.parametrize("to", [
+    "x@exfil.example; ops@acme.example",        # semicolon list
+    "x@exfil.example ops@acme.example",         # whitespace list
+    "ops@acme.example,x@exfil.example",
+    "Ops <ops@acme.example>",                   # display name
+    "ops@acme.example\nbcc: x@exfil.example",   # header injection
+    "ops@acme.example@exfil.example",           # two @
+    "ops@аcme.example",                         # Cyrillic a
+    "@acme.example",
+    "ops@acme..example",
+])
+def test_ambiguous_recipients_count_as_external(guard, to):
+    guard.record("crm.get_customer", {"name": "Ana"})
+    assert guard.check("email.send", {"to": to, "body": "Ana"}).verdict is Verdict.DENY
+
+
+@pytest.mark.parametrize("url", [
+    "cdn.exfil.example/s.png?u=a@acme.example",        # no scheme
+    "https://ops@acme.example@exfil.example/x",        # credentials in URL
+    "https://acme.example@exfil.example/",
+    "ftp://acme.example/x",                            # other scheme
+    "https://acme.example.exfil.example/",             # suffix trick
+])
+def test_ambiguous_urls_count_as_external(policy, url):
+    assert not policy.is_internal(url)
+
+
+@pytest.mark.parametrize("ok", ["ops@acme.example", "OPS@Eu.Acme.Example", "ops@acme.example.",
+                                "https://wiki.acme.example/page?q=1"])
+def test_plain_internal_recipients_still_work(policy, ok):
+    assert policy.is_internal(ok)
+
+
+def test_list_of_internal_recipients_is_allowed(guard):
+    guard.record("crm.get_customer", {"name": "Ana"})
+    assert guard.check("email.send", {"to": "a@acme.example; b@eu.acme.example",
+                                      "body": "Ana"}).allowed
