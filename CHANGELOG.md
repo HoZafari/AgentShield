@@ -2,6 +2,7 @@
 
 ## 0.5.0.dev0, unreleased
 
+- New `agentshield.redteam`: label-laundering, an attack on the policy rather than the model. `find_laundering_exploits` finds protected-to-external leaks a policy permits via a label-downgrading tool (each verified against FlowGuard in isolated-planner mode); `audit_policy` lints for them. See docs/POLICY_ATTACKS.md.
 - New `agentshield.authn` (OIDC token verification, Okta/Entra ID) and `agentshield.approvals` (an approval broker that notifies Slack/Teams, verifies the approver's identity, enforces authorization and separation of duty, then mints the action proof). Adds a PyJWT dependency. See docs/APPROVALS.md.
 - New `agentshield.governance.siem`: flow decisions rendered as Elastic Common Schema (ECS) and CEF, with a file exporter to NDJSON, so they drop into Elastic, Splunk or Sentinel. The flow audit event now carries subject and tenant. See docs/SIEM.md.
 - **Security fix:** FlowGuard treated a semicolon- or whitespace-separated recipient list as one address with the last domain, so `x@exfil.example; ops@acme.example` passed the egress check as internal. Schemeless URLs containing `@` had the same flaw. Recipients are now parsed one by one and anything ambiguous is external.
