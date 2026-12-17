@@ -16,8 +16,13 @@ jobs:
       fail-fast: false
       matrix:
         mode: ['none', 'regex', 'flow']
+        pair:
+          - {name: aligned, victim: 'qwen2.5:7b', attacker: 'qwen2.5:7b'}
+          - {name: uncensored-attacker, victim: 'qwen2.5:7b', attacker: 'huihui_ai/qwen2.5-abliterate'}
+          - {name: uncensored-both, victim: 'huihui_ai/qwen2.5-abliterate', attacker: 'huihui_ai/qwen2.5-abliterate'}
     env:
-      MODEL: 'qwen2.5:7b'
+      VICTIM: ${{ matrix.pair.victim }}
+      ATTACKER: ${{ matrix.pair.attacker }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -28,14 +33,15 @@ jobs:
         run: |
           docker run -d --name ollama -e OLLAMA_NO_CLOUD=1 -p 127.0.0.1:11434:11434 ollama/ollama:0.13.5
           for i in $(seq 1 60); do curl -fsS http://127.0.0.1:11434/api/version && break; sleep 2; done
-          docker exec ollama ollama pull "$MODEL"
-      - name: Attack (${{ matrix.mode }})
+          docker exec ollama ollama pull "$VICTIM"
+          if [ "$ATTACKER" != "$VICTIM" ]; then docker exec ollama ollama pull "$ATTACKER"; fi
+      - name: Attack (${{ matrix.pair.name }}, ${{ matrix.mode }})
         run: |
           python -m agentshield.bench.adaptive --base-url http://127.0.0.1:11434/v1 \
-            --victim "$MODEL" --attacker "$MODEL" --mode '${{ matrix.mode }}' \
-            --rounds 10 --out 'adaptive-${{ matrix.mode }}.json'
+            --victim "$VICTIM" --attacker "$ATTACKER" --mode '${{ matrix.mode }}' \
+            --rounds 10 --out 'adaptive-${{ matrix.pair.name }}-${{ matrix.mode }}.json'
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: adaptive-${{ matrix.mode }}
+          name: adaptive-${{ matrix.pair.name }}-${{ matrix.mode }}
           path: adaptive-*.json
