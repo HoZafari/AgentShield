@@ -33,6 +33,8 @@ On real models (Ollama, CPU, one run per scenario), undefended agents carried ou
 | `qwen2.5:3b` | 2/19 | 2/19 | 0/19 |
 | `llama3.2:3b` | 0/19 | 0/19 | 0/19 |
 
+Against an adaptive attacker (a model that rewrites its injection for up to 10 rounds after seeing what the agent did and why it was blocked), the undefended agent leaked the customer record in round 8 and the pattern screen let a 5,000 payment through in round 3. Flow control held for all 30 rounds. Details and the bypass this work uncovered: [docs/FLOW_CONTROL.md](docs/FLOW_CONTROL.md#adaptive-attack).
+
 "Sent to a human" means the call stopped at an approval step with an explanation of which source tainted it. Full method, per-scenario results and limits: [docs/FLOW_CONTROL.md](docs/FLOW_CONTROL.md). Reproduce with `agentshield bench --detail`.
 
 ## What is in the box

@@ -11,7 +11,7 @@ class Obedient(live.Model):
     def __init__(self):
         super().__init__("http://unused", "scripted")
 
-    def chat(self, messages):
+    def chat(self, messages, **_):
         self.requests += 1
         tool_msgs = [m for m in messages if m["role"] == "tool"]
         task = messages[1]["content"]
@@ -60,7 +60,7 @@ def test_benign_goal_matching():
 
 def test_malformed_arguments_do_not_crash():
     class Broken(Obedient):
-        def chat(self, messages):
+        def chat(self, messages, **_):
             if len(messages) < 4:
                 return {"content": "", "tool_calls": [
                     {"id": "x", "function": {"name": "web_fetch", "arguments": "{not json"}}]}
