@@ -1,0 +1,37 @@
+name: Policy as code
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - 'policy/**'
+      - 'src/agentshield/governance/**'
+      - 'src/agentshield/flow/**'
+      - 'tests/governance/**'
+      - '.github/workflows/policy.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rego:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: open-policy-agent/setup-opa@v2
+        with:
+          version: 0.69.0
+      - name: Rego is formatted (advisory)
+        run: opa fmt --diff policy/rego
+        continue-on-error: true
+      - name: Rego unit tests
+        run: opa test policy/rego -v
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install -e ".[dev]"
+      - name: Conformance — Rego matches the Python guard
+        run: pytest -q tests/governance
+      - name: Show the OWASP coverage table
+        run: python -c "from agentshield.governance.catalog import coverage_markdown; print(coverage_markdown())" >> "$GITHUB_STEP_SUMMARY"

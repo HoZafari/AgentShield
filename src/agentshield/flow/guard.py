@@ -220,6 +220,54 @@ class FlowGuard:
                                       self._approval_digest(tool, input_digest)))
         return self._log(Decision(Verdict.ALLOW, tool, input_digest=input_digest))
 
+    # --------------------------------------------------------- policy-as-code
+    def policy_input(self, tool: str, arguments: Mapping[str, Any]) -> dict[str, Any] | None:
+        """The flat decision document for the Rego policy, or None for a trivial case.
+
+        The label algebra (join, propagation) stays in Python; what the Rego
+        policy decides is the sink rule set over an already-resolved set of
+        facts. None is returned for the cases the engine does not model: an
+        unknown tool, non-JSON arguments, and a read (a tool with no sink).
+        Those are denied or allowed natively, before any policy call.
+        """
+        spec = self.policy.tool(tool)
+        if spec is None or spec.sink is None:
+            return None
+        plain = {k: unwrap(v) for k, v in arguments.items()}
+        try:
+            canonical_input_digest({"tool": tool, "arguments": plain})
+        except (TypeError, ValueError):
+            return None
+
+        sink = spec.sink
+        control = Label.bottom() if self.isolated_planner else self._session.context
+        arg_labels = {k: self._arg_label(v) for k, v in arguments.items()}
+        data = join_all(list(arg_labels.values())).join(control)
+        recipient_label = join_all([arg_labels[a] for a in sink.recipient_args
+                                    if a in arg_labels]).join(control)
+        external: list[str] = []
+        if sink.kind == "egress":
+            recipients = self._recipients(sink.recipient_args, plain)
+            external = [r for r in recipients if not self.policy.is_internal(r)] or (
+                [] if recipients else ["<missing recipient>"])
+        return {
+            "policy": {"tenant": self.policy.tenant},
+            "sink": {
+                "kind": sink.kind, "impact": sink.impact,
+                "max_external": sink.max_external.name.lower(),
+                "max_internal": sink.max_internal.name.lower(),
+                "approval_can_declassify": sink.approval_can_declassify,
+            },
+            "data": {
+                "confidentiality": data.confidentiality.name.lower(),
+                "integrity": data.integrity.name.lower(),
+                "tenants": sorted(data.tenants),
+            },
+            "recipients": {"has_external": bool(external), "external": external},
+            "recipient_label": {"integrity": recipient_label.integrity.name.lower()},
+            "control": {"integrity": control.integrity.name.lower()},
+        }
+
     # ------------------------------------------------------------ execution
     def call(self, tool: str, arguments: Mapping[str, Any], handler: Callable[..., Any], *,
              proof: str | None = None, approval_id: str | None = None) -> Labeled[Any]:
