@@ -1,0 +1,88 @@
+{
+  "owasp_llm_top_10_2025": {
+    "LLM01": "Prompt Injection",
+    "LLM02": "Sensitive Information Disclosure",
+    "LLM03": "Supply Chain",
+    "LLM04": "Data and Model Poisoning",
+    "LLM05": "Improper Output Handling",
+    "LLM06": "Excessive Agency",
+    "LLM07": "System Prompt Leakage",
+    "LLM08": "Vector and Embedding Weaknesses",
+    "LLM09": "Misinformation",
+    "LLM10": "Unbounded Consumption"
+  },
+  "controls": [
+    {
+      "id": "flow-tenant-isolation",
+      "name": "Cross-tenant flow isolation",
+      "module": "agentshield.flow",
+      "kind": "preventive",
+      "summary": "Data labelled with another tenant can never reach a sink; the call is denied before it runs.",
+      "owasp": ["LLM02", "LLM06"]
+    },
+    {
+      "id": "flow-confidentiality-egress",
+      "name": "Confidentiality limit at egress",
+      "module": "agentshield.flow",
+      "kind": "preventive",
+      "summary": "An egress sink accepts data only up to the level allowed for its recipients; one external recipient applies the external limit.",
+      "owasp": ["LLM02"]
+    },
+    {
+      "id": "flow-integrity-approval",
+      "name": "Human approval under untrusted influence",
+      "module": "agentshield.flow",
+      "kind": "preventive",
+      "summary": "A recipient or a high-impact action chosen while untrusted content was in play needs a human to approve that exact call.",
+      "owasp": ["LLM01", "LLM06"]
+    },
+    {
+      "id": "proof-bound-execution",
+      "name": "Proof-bound execution",
+      "module": "agentshield.proof",
+      "kind": "preventive",
+      "summary": "Approval is an action proof bound to the SHA-256 of the exact tool and arguments, verified and consumed once at dispatch.",
+      "owasp": ["LLM06"]
+    },
+    {
+      "id": "recipient-parsing",
+      "name": "Fail-closed recipient parsing",
+      "module": "agentshield.flow",
+      "kind": "preventive",
+      "summary": "Each recipient is parsed on its own; a list, display name, credentialed URL or lookalike host counts as external, not internal.",
+      "owasp": ["LLM02"]
+    },
+    {
+      "id": "mcp-manifest-pinning",
+      "name": "MCP manifest pinning",
+      "module": "agentshield.mcp",
+      "kind": "preventive",
+      "summary": "A tool manifest is checked against a reviewed digest, so a server that silently changes its tool definitions is rejected.",
+      "owasp": ["LLM03"]
+    },
+    {
+      "id": "rag-access-control",
+      "name": "Retrieval access control",
+      "module": "agentshield.rag",
+      "kind": "preventive",
+      "summary": "Documents are filtered by tenant and classification before retrieval results enter the model's context.",
+      "owasp": ["LLM02", "LLM08"]
+    },
+    {
+      "id": "hash-chain-audit",
+      "name": "Tamper-evident audit log",
+      "module": "agentshield.audit",
+      "kind": "detective",
+      "summary": "Every flow decision is written to a hash-chained log, so after an incident a responder has an ordered, verifiable record.",
+      "owasp": ["LLM06"]
+    },
+    {
+      "id": "runtime-pattern-screen",
+      "name": "Injection pattern screen",
+      "module": "agentshield.runtime",
+      "kind": "detective",
+      "summary": "A weak pattern-based indicator kept as defence in depth and as the benchmark baseline; never relied on alone.",
+      "owasp": ["LLM01"]
+    }
+  ]
+}
