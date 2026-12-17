@@ -56,9 +56,11 @@ def _sources(policy: FlowPolicy, level: Confidentiality) -> list[ToolSpec]:
 
 def _launderers(policy: FlowPolicy, limit: Confidentiality) -> list[ToolSpec]:
     # A non-sink tool whose declared output is trusted and at or below the egress limit:
-    # anything passed to it comes back labelled this low.
+    # anything passed to it comes back labelled this low. A tool that preserves its
+    # input labels does not launder, so it is excluded.
     return [t for t in policy.tools.values()
             if t.sink is None and t.output is not None
+            and not t.output.preserve_inputs
             and t.output.confidentiality <= limit
             and t.output.integrity.name == "TRUSTED"]
 
