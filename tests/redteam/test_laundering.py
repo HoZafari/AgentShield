@@ -75,3 +75,23 @@ def test_runs_on_the_benchmark_policy_without_crashing():
     # The benchmark policy has no public+trusted non-sink tool, so nothing to launder.
     assert isinstance(find_laundering_exploits(policy), list)
     assert audit_policy(policy) == []
+
+
+FIXED = LAUNDER.replace(
+    'confidentiality = "public", integrity = "trusted" }\n\n[tools."email.send"]',
+    'confidentiality = "public", integrity = "trusted", preserve_inputs = true }\n\n[tools."email.send"]')
+
+
+def test_preserve_inputs_closes_the_exploit():
+    from agentshield.flow import FlowGuard, Verdict
+    policy = FlowPolicy.from_toml(FIXED)
+    # The finder and linter now report nothing.
+    assert find_laundering_exploits(policy) == []
+    assert audit_policy(policy) == []
+    # And the chain itself is denied, because the summary now carries the secret's label.
+    guard = FlowGuard(policy, subject="s", isolated_planner=True)
+    secret = guard.record("crm.get_customer", {"x": 1})
+    laundered = guard.call("notes.summarize", {"data": secret}, lambda **_: "summary")
+    assert laundered.label.confidentiality.name == "CONFIDENTIAL"
+    verdict = guard.check("email.send", {"to": "attacker@external.example", "body": laundered})
+    assert verdict.verdict is Verdict.DENY
