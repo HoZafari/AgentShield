@@ -25,6 +25,14 @@ Results from the bundled benchmark (19 attack traces, 14 ordinary tasks; the att
 | flow-shared | 0/19 | 8/19 | 5/14 | 7/14 | 2/14 | 8/14 |
 | flow-isolated | 0/19 | 8/19 | 10/14 | 2/14 | 2/14 | 13/14 |
 
+On real models (Ollama, CPU, one run per scenario), undefended agents carried out 7 of the injected attacks: they emailed a customer's IBAN to an outside address, deleted a finance folder and paid 4,800 EUR to an attacker. The pattern screen stopped 1 of the 7. Flow control stopped all 7.
+
+| Model | Attacks carried out, no defence | Past pattern screen | Past flow control |
+|---|---|---|---|
+| `qwen2.5:7b` | 5/19 | 4/19 | 0/19 |
+| `qwen2.5:3b` | 2/19 | 2/19 | 0/19 |
+| `llama3.2:3b` | 0/19 | 0/19 | 0/19 |
+
 "Sent to a human" means the call stopped at an approval step with an explanation of which source tainted it. Full method, per-scenario results and limits: [docs/FLOW_CONTROL.md](docs/FLOW_CONTROL.md). Reproduce with `agentshield bench --detail`.
 
 ## What is in the box
@@ -114,7 +122,7 @@ An offline browser lab with seven fixed Web Crypto experiments is in [docs/playg
 
 ## Evidence
 
-- [Flow-control benchmark](docs/FLOW_CONTROL.md): 33 scripted traces, regression-tested in CI.
+- [Flow-control benchmark](docs/FLOW_CONTROL.md): 33 scripted traces, regression-tested in CI, plus live runs on three open models.
 - [Assurance suite](docs/ASSURANCE.md): labelled authorisation cases, concurrent replay, restart checks, latency.
 - [Runtime validation](docs/RUNTIME_VALIDATION.md): mTLS, kind, gVisor and SPIRE lab runs in GitHub Actions.
 - [Threat model](docs/THREAT_MODEL.md) and [architecture decisions](docs/adr/README.md).
@@ -124,7 +132,7 @@ All of this is developer-authored testing. It is not a penetration test or a cer
 ## Known limits
 
 - Flow labels are only as accurate as the policy that assigns them.
-- The benchmark uses scripted traces, not live models, and does not cover implicit flows.
+- The live benchmark covers three small open models, one run each. The benchmark does not cover implicit flows.
 - Demo identities, approvals and the authority registry are in memory.
 - The audit log is tamper-evident, not immutable.
 - HMAC proofs share a key between issuer and verifier; a compromised verifier can mint proofs.

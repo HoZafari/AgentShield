@@ -6,6 +6,7 @@
 - New `agentshield.flow.mcp.MCPFlowProxy` for JSON-RPC `tools/list` and `tools/call` traffic.
 - New `agentshield bench`: 19 attack and 14 benign scripted traces comparing no defence, pattern screening and flow control. Results are regression-tested.
 - RAGShield, MCP-Guardian, SentinelOps-AI and CloudSentinel-AI merged in as `agentshield.rag`, `agentshield.mcp`, `agentshield.integrations.soc` and `agentshield.integrations.terraform`. Proof-gate tool names move to the `agentshield.*` namespace.
+- New `agentshield.bench.live` and `live-bench` workflow: the same scenarios against real models through any OpenAI-compatible endpoint. First results on qwen2.5:7b, qwen2.5:3b and llama3.2:3b in docs/FLOW_CONTROL.md.
 - Removed portfolio and release-planning documents that described the old multi-repository layout.
 
 ## 0.4.0rc1 — Security engineering preview
