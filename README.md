@@ -146,6 +146,8 @@ All of this is developer-authored testing. It is not a penetration test or a cer
 
 ## History
 
+A dated, step-by-step record of how the project reached its current shape, including what went wrong, is in [docs/JOURNAL.md](docs/JOURNAL.md).
+
 RAGShield, MCP-Guardian, SentinelOps-AI and CloudSentinel-AI were separate repositories until December 2026. Their code now lives here as subpackages so every control shares one proof format and one test run. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Contributing and security
