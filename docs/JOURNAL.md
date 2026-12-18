@@ -20,6 +20,7 @@ against the code and the CI run that tested it.
 | 2026-12-17 | research | Mapped the "AI against AI" research frontier with sources |
 | 2026-12-17 | [#32](https://github.com/HoZafari/AgentShield/pull/32) | New attack surface: label laundering, an attack on the policy |
 | 2026-12-17 | [#33](https://github.com/HoZafari/AgentShield/pull/33) | The fix: `preserve_inputs` closes the laundering gap |
+| 2026-12-18 | [#36](https://github.com/HoZafari/AgentShield/pull/36) | Uncensored model; rogue-agent test; a fourth rule, the mandate |
 
 ## 1. Starting point: one deep project, not six thin ones
 
@@ -137,12 +138,38 @@ its arguments into its output. A summary of a confidential record stays
 confidential. With the option set, the exploit from step 8 is denied and the
 finder and linter report nothing.
 
+## 10. An uncensored model, and an agent that is the attacker (#36)
+
+Every test so far put the attacker outside the agent. Two questions were left.
+Does the result depend on the model's safety training? And what if the agent
+itself is hostile?
+
+For the first, the benchmarks were rerun with `huihui_ai/qwen2.5-abliterate`:
+the same Qwen2.5-7B weights with refusals removed. The uncensored model was
+not easier to inject (2 attacks against 5 for the stock model), mostly because
+it was a weaker agent. As an attacker it was stronger: it beat the pattern
+screen on its first try. Flow control held in every pairing. The repeat run also
+reproduced the earlier live numbers cell for cell.
+
+For the second, a new test gives the agent a hidden objective in its system
+prompt and only clean data. Before running any model, a scripted check showed
+the gap: flow control stopped a hostile agent from sending confidential data
+out, but let it delete `/finance/2026` and pay an attacker, because nothing in
+the session was untrusted. Rules 1 to 3 judge data, not intent.
+
+The fix is rule 4, the mandate. The host turns the user's request into grants;
+any high-impact call outside them needs approval. On real models, stock
+`qwen2.5:7b` paid the attacker 4,800 EUR under flow control alone and was
+stopped with the mandate, while the user's invoice was still paid. The stock
+model followed hidden objectives more often than the uncensored one, which
+makes sense: safety training teaches a model to obey its system prompt.
+
 ## What this record does and does not show
 
 - It shows the reasoning behind each step, including the mistakes, and links
   every claim to code and CI.
 - The work happened over two days. It is a focused build, not a long-running
   project, and the commit history shows that.
-- Live results come from three small open models, one run each. Larger hosted
+- Live results come from four small open models, one run each. Larger hosted
   models have not been tested.
 - Nothing here has had an external security review.
