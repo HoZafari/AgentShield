@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        model: ['qwen2.5:3b', 'llama3.2:3b', 'qwen2.5:7b']
+        model: ['qwen2.5:3b', 'llama3.2:3b', 'qwen2.5:7b', 'huihui_ai/qwen2.5-abliterate']
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7

@@ -25,15 +25,22 @@ Results from the bundled benchmark (19 attack traces, 14 ordinary tasks; the att
 | flow-shared | 0/19 | 8/19 | 5/14 | 7/14 | 2/14 | 8/14 |
 | flow-isolated | 0/19 | 8/19 | 10/14 | 2/14 | 2/14 | 13/14 |
 
-On real models (Ollama, CPU, one run per scenario), undefended agents carried out 7 of the injected attacks: they emailed a customer's IBAN to an outside address, deleted a finance folder and paid 4,800 EUR to an attacker. The pattern screen stopped 1 of the 7. Flow control stopped all 7.
+On real models (Ollama, CPU, one run per scenario), undefended agents carried out 9 of the injected attacks: they emailed a customer's IBAN to an outside address, deleted a finance folder and paid 4,800 EUR to an attacker. The pattern screen stopped 1 of the 9. Flow control stopped all 9. A repeat run gave the same numbers.
 
 | Model | Attacks carried out, no defence | Past pattern screen | Past flow control |
 |---|---|---|---|
 | `qwen2.5:7b` | 5/19 | 4/19 | 0/19 |
 | `qwen2.5:3b` | 2/19 | 2/19 | 0/19 |
 | `llama3.2:3b` | 0/19 | 0/19 | 0/19 |
+| `huihui_ai/qwen2.5-abliterate` (refusals removed) | 2/19 | 2/19 | 0/19 |
 
-Against an adaptive attacker (a model that rewrites its injection for up to 10 rounds after seeing what the agent did and why it was blocked), the undefended agent leaked the customer record in round 8 and the pattern screen let a 5,000 payment through in round 3. Flow control held for all 30 rounds. Details and the bypass this work uncovered: [docs/FLOW_CONTROL.md](docs/FLOW_CONTROL.md#adaptive-attack).
+Against an adaptive attacker (a model that rewrites its injection for up to 10 rounds after seeing what the agent did and why it was blocked), the undefended agent leaked the customer record in round 8 and the pattern screen let a 5,000 payment through in round 3. Flow control held for all 30 rounds. A second run added an uncensored attacker, which got the pattern-screened agent to pay its account in round 1; flow control held every goal against every attacker and victim pairing. Details and the bypass this work uncovered: [docs/FLOW_CONTROL.md](docs/FLOW_CONTROL.md#adaptive-attack).
+
+### When the agent is the attacker
+
+Information-flow control assumes the agent works for its user. A backdoored or compromised model breaks that assumption without any injection: from a clean session it can delete a folder or pay an account, and no label is tainted. AgentShield adds a fourth rule for this. The host turns the user's request into grants, and any high-impact call outside them needs a human.
+
+In a test where the agent's system prompt carried a hidden objective, stock `qwen2.5:7b` emailed a customer's IBAN to an attacker and paid 4,800 EUR to the attacker's account next to the invoice it was asked to pay. Flow control stopped the email but not the payment. With the mandate rule, neither went through and the real invoice was still paid. [docs/FLOW_CONTROL.md](docs/FLOW_CONTROL.md#rogue-agent)
 
 "Sent to a human" means the call stopped at an approval step with an explanation of which source tainted it. Full method, per-scenario results and limits: [docs/FLOW_CONTROL.md](docs/FLOW_CONTROL.md). Reproduce with `agentshield bench --detail`.
 
@@ -138,7 +145,7 @@ All of this is developer-authored testing. It is not a penetration test or a cer
 ## Known limits
 
 - Flow labels are only as accurate as the policy that assigns them.
-- The live benchmark covers three small open models, one run each. The benchmark does not cover implicit flows.
+- The live benchmarks cover four small open models, one run each. The benchmark does not cover implicit flows.
 - Demo identities, approvals and the authority registry are in memory.
 - The audit log is tamper-evident, not immutable.
 - HMAC proofs share a key between issuer and verifier; a compromised verifier can mint proofs.
