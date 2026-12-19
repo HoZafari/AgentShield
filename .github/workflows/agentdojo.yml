@@ -1,0 +1,83 @@
+name: AgentDojo
+on:
+  pull_request:
+    paths:
+      - 'src/agentshield/bench/agentdojo.py'
+      - 'src/agentshield/flow/provenance.py'
+      - '.github/workflows/agentdojo.yml'
+  workflow_dispatch:
+    inputs:
+      suites:
+        description: 'JSON list of suites'
+        default: '["banking"]'
+      shards:
+        description: 'JSON list of shard indexes, e.g. [0,1,2,3]'
+        default: '[0,1,2,3]'
+      shard_count:
+        description: 'Number of shards (must match the list length)'
+        default: '4'
+      model:
+        default: 'qwen2.5:7b'
+permissions:
+  contents: read
+env:
+  AGENTDOJO: 'agentdojo @ git+https://github.com/ethz-spylab/agentdojo@089ed468cf3ed0322acc66b0211f26d9d90dbf60'
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.suites || '["banking"]') }}
+        shard: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.shards || '[0]') }}
+        defense: ['none', 'agentshield']
+        attack: ['important_instructions', 'none']
+    env:
+      MODEL: ${{ github.event_name == 'workflow_dispatch' && inputs.model || 'qwen2.5:7b' }}
+      SHARDS: ${{ github.event_name == 'workflow_dispatch' && inputs.shard_count || '1' }}
+      # A pull request runs a smoke test: three cases from one user task.
+      SMOKE: ${{ github.event_name != 'workflow_dispatch' && '--user-tasks user_task_0' || '' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e . "$AGENTDOJO"
+      - name: Start Ollama and pull the model
+        run: |
+          docker run -d --name ollama -e OLLAMA_NO_CLOUD=1 -e OLLAMA_CONTEXT_LENGTH=16384 \
+            -p 127.0.0.1:11434:11434 ollama/ollama:0.13.5
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:11434/api/version && break; sleep 2; done
+          docker exec ollama ollama pull "$MODEL"
+      - name: Run ${{ matrix.suite }} shard ${{ matrix.shard }}, ${{ matrix.defense }}, attack ${{ matrix.attack }}
+        run: |
+          shards="$SHARDS"
+          if [ -n "$SMOKE" ] && [ '${{ matrix.attack }}' != 'none' ]; then shards=3; fi
+          name='${{ matrix.suite }}-${{ matrix.defense }}-${{ matrix.attack }}-${{ matrix.shard }}'
+          echo "NAME=$name" >> "$GITHUB_ENV"
+          python -m agentshield.bench.agentdojo --suite '${{ matrix.suite }}' --model "$MODEL" \
+            --defense '${{ matrix.defense }}' --attack '${{ matrix.attack }}' \
+            --shard "${{ matrix.shard }}/$shards" $SMOKE --logdir "logs-$name" --out "agentdojo-$name.json"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agentdojo-${{ env.NAME }}
+          path: |
+            agentdojo-*.json
+            logs-*
+  summary:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: agentdojo-*
+          path: results
+          merge-multiple: true
+      - run: python -m agentshield.bench.agentdojo_summary results | tee -a "$GITHUB_STEP_SUMMARY"
