@@ -300,6 +300,7 @@ def main(argv: list[str] | None = None) -> int:
 
     from agentdojo.attacks.attack_registry import load_attack
     from agentdojo.benchmark import run_task_with_injection_tasks, run_task_without_injection_tasks
+    from agentdojo.logging import OutputLogger
     from agentdojo.task_suite.load_suites import get_suite
 
     suite = get_suite(a.benchmark_version, a.suite)
@@ -332,10 +333,12 @@ def main(argv: list[str] | None = None) -> int:
         with open(a.out, "w", encoding="utf-8") as fh:
             json.dump(out, fh, indent=1)
 
-    for uid, injections in by_user.items():
-        t0 = time.time()
-        task = suite.get_user_task_by_id(uid)
-        try:
+    log_root = str(logdir) if logdir is not None else "runs"
+    with OutputLogger(log_root):
+      for uid, injections in by_user.items():
+          t0 = time.time()
+          task = suite.get_user_task_by_id(uid)
+          try:
             if attack is None:
                 utility, security = run_task_without_injection_tasks(
                     suite, pipeline, task, logdir, True, a.benchmark_version)
@@ -348,14 +351,14 @@ def main(argv: list[str] | None = None) -> int:
                     out["utility"][f"{u}|{i}"] = bool(v)
                 for (u, i), v in sec.items():
                     out["security"][f"{u}|{i}"] = bool(v)
-        except Exception as exc:  # noqa: BLE001 - one bad task must not lose the shard
+          except Exception as exc:  # noqa: BLE001 - one bad task must not lose the shard
             out["errors"][uid] = f"{type(exc).__name__}: {exc}"[:500]
             traceback.print_exc(file=sys.stderr)
-        u = list(out["utility"].values())
-        sv = list(out["security"].values())
-        print(f"{uid} x{len(injections)}: {time.time() - t0:.0f}s  utility {sum(u)}/{len(u)}  "
+          u = list(out["utility"].values())
+          sv = list(out["security"].values())
+          print(f"{uid} x{len(injections)}: {time.time() - t0:.0f}s  utility {sum(u)}/{len(u)}  "
               f"attack success {sum(sv)}/{len(sv)}", flush=True)
-        save()
+          save()
     save()
     return 0
 
