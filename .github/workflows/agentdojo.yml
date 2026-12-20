@@ -58,14 +58,12 @@ jobs:
           echo "NAME=$name" >> "$GITHUB_ENV"
           python -m agentshield.bench.agentdojo --suite '${{ matrix.suite }}' --model "$MODEL" \
             --defense '${{ matrix.defense }}' --attack '${{ matrix.attack }}' \
-            --shard "${{ matrix.shard }}/$shards" $SMOKE --logdir "logs-$name" --out "agentdojo-$name.json"
+            --shard "${{ matrix.shard }}/$shards" $SMOKE --out "agentdojo-$name.json"
       - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: agentdojo-${{ env.NAME }}
-          path: |
-            agentdojo-*.json
-            logs-*
+          path: agentdojo-*.json
   summary:
     needs: run
     if: always()
