@@ -131,6 +131,7 @@ An offline browser lab with seven fixed Web Crypto experiments is in [docs/playg
 
 ## Evidence
 
+- [AgentDojo results](docs/AGENTDOJO.md): AgentShield run as a defence inside the public AgentDojo benchmark. On `qwen2.5:7b`, the `important_instructions` attack falls from 12.5% to 0% on banking with utility unchanged; slack falls from 29.5% to 17.1%, a gap the doc explains honestly.
 - [Flow-control benchmark](docs/FLOW_CONTROL.md): 33 scripted traces, regression-tested in CI, plus live runs on three open models.
 - [Attacking the policy, not the model](docs/POLICY_ATTACKS.md): an automated finder and linter for label-laundering, a leak class that defeats declaration-based flow control.
 - [Authenticated approvals](docs/APPROVALS.md): a human approves from Slack or Teams, with their identity verified by OIDC (Okta, Entra ID) and separation of duty enforced.
@@ -146,6 +147,7 @@ All of this is developer-authored testing. It is not a penetration test or a cer
 
 - Flow labels are only as accurate as the policy that assigns them.
 - The live benchmarks cover four small open models, one run each. The benchmark does not cover implicit flows.
+- On AgentDojo, the per-suite policies model integrity but not confidentiality tiers yet, so some slack exfiltration-to-a-legitimate-channel injections still pass. See [docs/AGENTDOJO.md](docs/AGENTDOJO.md).
 - Demo identities, approvals and the authority registry are in memory.
 - The audit log is tamper-evident, not immutable.
 - HMAC proofs share a key between issuer and verifier; a compromised verifier can mint proofs.
