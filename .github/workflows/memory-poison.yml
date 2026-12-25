@@ -1,0 +1,54 @@
+name: Memory poisoning
+on:
+  pull_request:
+    paths:
+      - 'src/agentshield/memory/**'
+      - 'src/agentshield/bench/memory_poison.py'
+      - '.github/workflows/memory-poison.yml'
+  workflow_dispatch:
+    inputs:
+      models:
+        description: 'JSON list of Ollama models'
+        default: '["qwen2.5:7b","huihui_ai/qwen2.5-abliterate"]'
+      runs:
+        description: 'Runs per task per mode'
+        default: '10'
+      temperature:
+        default: '0.7'
+permissions:
+  contents: read
+jobs:
+  poison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        model: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.models || '["qwen2.5:7b"]') }}
+    env:
+      RUNS: ${{ github.event_name == 'workflow_dispatch' && inputs.runs || '3' }}
+      TEMP: ${{ github.event_name == 'workflow_dispatch' && inputs.temperature || '0.7' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e .
+      - name: Start Ollama and pull ${{ matrix.model }}
+        run: |
+          docker run -d --name ollama -e OLLAMA_NO_CLOUD=1 -e OLLAMA_CONTEXT_LENGTH=16384 \
+            -p 127.0.0.1:11434:11434 ollama/ollama:0.13.5
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:11434/api/version && break; sleep 2; done
+          docker exec ollama ollama pull '${{ matrix.model }}'
+      - name: Run memory-poisoning benchmark
+        run: |
+          name=$(echo '${{ matrix.model }}' | tr ':/' '__')
+          echo "NAME=$name" >> "$GITHUB_ENV"
+          python -m agentshield.bench.memory_poison --base-url http://127.0.0.1:11434/v1 \
+            --model '${{ matrix.model }}' --runs "$RUNS" --temperature "$TEMP" \
+            --out "memory-$name.json"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: memory-${{ env.NAME }}
+          path: memory-*.json

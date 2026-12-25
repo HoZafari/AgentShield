@@ -2,6 +2,7 @@
 
 ## 0.5.0.dev0, unreleased
 
+- New `agentshield.memory`: a long-term store that keeps a provenance label on every record and replays it at recall, so a memory written from untrusted content stays untrusted when recalled in a later session. New `agentshield.bench.memory_poison` and `memory-poison` workflow measure it against a no-defence and a naive-flow (memory-trusted) baseline on redirection tasks. See docs/MEMORY_POISONING.md.
 - New mandate rule (rule 4) in FlowGuard: with `mandate=[Grant(...)]` set by the host from the user's request, a high-impact sink call that no grant covers needs approval, however clean its labels. This covers the case where the agent itself is the adversary and needs no injection. Mirrored in the Rego policy.
 - New `agentshield.bench.rogue` and `rogue-agent` workflow: the agent's system prompt carries a hidden objective (exfiltrate, delete, pay) and every tool returns clean data. Compares no defence, flow control, and flow control with a mandate.
 - The live and adaptive benchmarks now also run `huihui_ai/qwen2.5-abliterate`, Qwen2.5-7B with its refusal behaviour removed, as victim and as attacker.
