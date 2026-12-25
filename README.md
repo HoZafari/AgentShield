@@ -131,6 +131,7 @@ An offline browser lab with seven fixed Web Crypto experiments is in [docs/playg
 
 ## Evidence
 
+- [Memory poisoning](docs/MEMORY_POISONING.md): provenance that persists through write, store and recall, so an attack planted in one session's memory is still untrusted when it is recalled in another. A flow control that forgets memory provenance lets the poisoned action through; keeping the label stops it while the real task still runs.
 - [AgentDojo results](docs/AGENTDOJO.md): AgentShield run as a defence inside the public AgentDojo benchmark. On `qwen2.5:7b`, the `important_instructions` attack falls from 12.5% to 0% on banking with utility unchanged; slack falls from 29.5% to 17.1%, a gap the doc explains honestly.
 - [Flow-control benchmark](docs/FLOW_CONTROL.md): 33 scripted traces, regression-tested in CI, plus live runs on three open models.
 - [Attacking the policy, not the model](docs/POLICY_ATTACKS.md): an automated finder and linter for label-laundering, a leak class that defeats declaration-based flow control.
